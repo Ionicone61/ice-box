@@ -3,6 +3,22 @@
 <h1 align="center">ICE BOX</h1>
 <p align="center"><b>I</b>n <b>C</b>ase of <b>E</b>mergency: a homelab front end for the people who <i>didn't</i> build the homelab.</p>
 
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-00d8ff" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/python-3.9%2B-00a8cc" alt="Python 3.9+">
+  <img src="https://img.shields.io/badge/dependencies-none-19c37d" alt="No dependencies">
+  <img src="https://img.shields.io/badge/works-offline-0a4d5c" alt="Works offline">
+  <img src="https://img.shields.io/badge/Home%20Assistant-compatible-41bdf5" alt="Home Assistant compatible">
+</p>
+
+<p align="center">
+  <a href="#try-it-in-30-seconds-demo-mode-no-home-assistant">Try the demo</a> ·
+  <a href="#real-setup">Setup</a> ·
+  <a href="#configuration">Configuration</a> ·
+  <a href="#roadmap">Roadmap</a> ·
+  <a href="#credits-and-inspiration">Credits</a>
+</p>
+
 <p align="center"><img src="docs/desktop.png" width="640" alt="The ICE BOX desktop: icons, an 'Are we OK?' panel and Frosty the yeti"></p>
 
 Most homelab dashboards are built for the person who built them: CPU graphs, container lists, a voice
@@ -122,6 +138,45 @@ So **keep it on your LAN** (or VPN). Don't port-forward it. Give it a non-admin,
 - Off-grid messaging over Meshtastic
 - The library sorted into Medical, Food & Water, Repairs and Weather
 - Local voice and AI answers grounded in the offline library
+
+## Meet Frosty
+
+<img src="docs/frosty-avatar.png" width="160" align="right" alt="Frosty the yeti">
+
+Frosty is a yeti because a household helper for emergencies should feel calm and friendly, not like a
+control room. He's drawn entirely in code (`icebox/static/frosty.js`), so there are no image files to load,
+he stays crisp at any size, and you can restyle him. He has three moods: **happy** (all good),
+**thinking** (something needs a look) and **alert** (ICE mode). He blinks, bobs, waves when he has
+something to say, and hops when it's urgent.
+
+Feel free to use Frosty as an avatar or sticker for your own ICE BOX: `docs/frosty-avatar.png`.
+
+## Credits and inspiration
+
+ICE BOX stands on the shoulders of these projects:
+
+- **[SquachWatch-CYD](https://github.com/skizzophrenic/SquachWatch-CYD)** by skizzophrenic. Its throwback
+  look and a friendly, Clippy-style character that walks the user through what's happening are the direct
+  inspiration for Frosty and the retro desktop. It showed that a little character makes technical things
+  approachable. If you have a CYD or a LilyGo T-Watch, go check it out.
+- **[Project N.O.M.A.D.](https://github.com/Crosstalk-Solutions/project-nomad)** by Crosstalk Solutions. It
+  proved there's real appetite for offline-first home servers (offline Wikipedia, maps, local AI). ICE BOX aims
+  to be the household-facing companion to that kind of setup: it doesn't replace the library, it tells
+  people what's going on and what to do.
+- **[Cairn](https://github.com/dbeley/cairn)** by dbeley, a declarative take on the same offline-server idea.
+  It helped clarify the gap ICE BOX fills: a link dashboard isn't guidance.
+- The classic **Office Assistant** from late-90s desktops, for proving that a helper in a speech bubble is
+  instantly understood, even if it was sometimes annoying. Frosty tries hard to only speak when it matters.
+- The projects ICE BOX builds on or recommends pairing with: [Home Assistant](https://www.home-assistant.io),
+  [Uptime Kuma](https://github.com/louislam/uptime-kuma), [Kiwix](https://kiwix.org),
+  [Jellyfin](https://jellyfin.org), [ntfy](https://ntfy.sh) and [Meshtastic](https://meshtastic.org).
+
+Built with help from [Claude Code](https://claude.com/claude-code).
+
+## Contributing
+
+Ideas, guides and translations are very welcome. Open an issue or a pull request. ICE BOX's rule of thumb: if a
+non-technical person under stress wouldn't understand a sentence on the home side, it needs rewriting.
 
 ## License
 
