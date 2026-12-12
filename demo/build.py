@@ -36,7 +36,7 @@ for page, controls in (("index.html", True), ("print.html", False), ("ops.html",
     html = html.replace("<head>", "<head>\n" + DEMO_TAGS.format(' data-controls="1"' if controls else ""), 1)
     if page == "index.html":
         html = html.replace("<title>", '<meta name="description" content="Live demo of ICE BOX: an offline-first homelab '
-                            'front end with Frosty the yeti. Fake data, runs in your browser.">\n<title>', 1)
+                            'front end with Hugo the yeti. Fake data, runs in your browser.">\n<title>', 1)
     open(p, "w").write(html)
 
 p = os.path.join(OUT, "app.js")

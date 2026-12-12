@@ -1,4 +1,4 @@
-// ICE BOX front end: ice desktop, windows, Start menu, Frosty and phase-1 guides.
+// ICE BOX front end: ice desktop, windows, Start menu, Hugo and phase-1 guides.
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -78,7 +78,7 @@
       $(".actions", w).appendChild(b);
     });
     $(".actions", w).style.display = (opts.actions || []).length ? "" : "none";
-    $("#bubble").hidden = true; // Frosty steps back while a window is open
+    $("#bubble").hidden = true; // Hugo steps back while a window is open
     focusWindow(w);
     renderTasks();
     return w;
@@ -137,15 +137,15 @@
     $("#clock").textContent = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   }
 
-  // ---------------- Frosty ----------------
+  // ---------------- Hugo ----------------
   let bubbleTimer = null;
-  function frosty(mood, text, acts = [], stay = false) {
-    const f = $("#frosty");
-    f.innerHTML = frostySVG(mood);
+  function hugo(mood, text, acts = [], stay = false) {
+    const f = $("#hugo");
+    f.innerHTML = hugoSVG(mood);
     f.className = mood === "alert" ? "alert" : "wave";
     setTimeout(() => (f.className = ""), 2000);
     const b = $("#bubble");
-    b.innerHTML = `<div class="who">Frosty</div><div>${esc(text)}</div><div class="acts"></div>`;
+    b.innerHTML = `<div class="who">Hugo</div><div>${esc(text)}</div><div class="acts"></div>`;
     acts.forEach(([label, fn]) => {
       const btn = document.createElement("button");
       btn.className = "btn";
@@ -162,16 +162,16 @@
     clearTimeout(bubbleTimer);
     if (!stay) bubbleTimer = setTimeout(() => (b.hidden = true), 25000);
   }
-  function frostyFromState() {
+  function hugoFromState() {
     if (!S) return;
-    const f = S.frosty;
+    const f = S.hugo;
     const acts = [];
     if (f.action === "help") acts.push(["Help me", () => openGuide("internet")]);
     if (f.action === "message") acts.push([`Message ${C.contact_name}`, openMessage]);
-    frosty(f.mood, f.text, acts, f.mood !== "happy");
+    hugo(f.mood, f.text, acts, f.mood !== "happy");
   }
-  function frostyMenu() {
-    frosty("happy", "What can I help with?", [
+  function hugoMenu() {
+    hugo("happy", "What can I help with?", [
       ["Something's not working", () => openGuide("menu")],
       [`Message ${C.contact_name}`, openMessage],
       ["Are we OK?", () => openStatusApp("all")],
@@ -227,7 +227,7 @@
       b.textContent = "…";
       const on = b.dataset.on !== "true";
       const r = await post("/api/lights", { group: b.dataset.key, on });
-      if (!r.ok) frosty("think", "Hmm, that light didn't answer. The smart bulbs need the internet, so try the wall switch.");
+      if (!r.ok) hugo("think", "Hmm, that light didn't answer. The smart bulbs need the internet, so try the wall switch.");
       setTimeout(async () => { await refresh(); if (wins.has("lights")) openLights(); }, 1500);
     }));
   }
@@ -249,11 +249,11 @@
     w.querySelectorAll("[data-q]").forEach((b) => b.addEventListener("click", () => { ta.value = b.dataset.q; ta.focus(); }));
     async function send() {
       const text = ta.value.trim();
-      if (!text) { frosty("think", "Type a message first, or tap one of the quick buttons."); return; }
+      if (!text) { hugo("think", "Type a message first, or tap one of the quick buttons."); return; }
       const r = await post("/api/message", { text });
       closeWindow("message");
-      if (r.ok) frosty("happy", `Sent to ${who}'s phone!`);
-      else frosty("think", `I couldn't send that right now. I saved it, and ${who} can see it on this screen.`);
+      if (r.ok) hugo("happy", `Sent to ${who}'s phone!`);
+      else hugo("think", `I couldn't send that right now. I saved it, and ${who} can see it on this screen.`);
       refresh();
     }
   }
@@ -354,7 +354,7 @@
     const items = Object.values(GUIDES).filter((g) => g.menu);
     const w = openWindow("guide", "Help me", "help", `
       <div style="display:flex;gap:12px;align-items:flex-start">
-        <div style="width:74px;flex:none">${frostySVG("happy")}</div>
+        <div style="width:74px;flex:none">${hugoSVG("happy")}</div>
         <div><p>What's going on? Pick the closest one.</p></div></div>
       <div class="choice">${items.map((g) => `<button class="btn" data-g="${esc(g.id)}">${esc(fill(g.menu))}</button>`).join("")}
         <button class="btn" data-g="@message">I just want ${esc(C.contact_name)}</button></div>`, { width: 500 });
@@ -375,7 +375,7 @@
     const choices = (s.choices || []).filter((c) => cond(c[2]));
     const w = openWindow("guide", fill(g.title) + (S && S.drill ? " (practice)" : ""), g.icon || "help", `
       <div style="display:flex;gap:12px;align-items:flex-start">
-        <div style="width:74px;flex:none">${frostySVG(S && S.ice || g.id === "medical" ? "alert" : "happy")}</div>
+        <div style="width:74px;flex:none">${hugoSVG(S && S.ice || g.id === "medical" ? "alert" : "happy")}</div>
         <div><div class="steps">Step ${n} of ${keys.length}</div><p>${esc(text)}</p>${chk}</div>
       </div>
       <div class="choice">${choices.map(([label, go]) => `<button class="btn" data-go="${esc(go)}">${esc(fill(label))}</button>`).join("")}</div>`,
@@ -397,7 +397,7 @@
 
   // ---------------- Start menu ----------------
   function buildStart() {
-    $("#start").innerHTML = frostyHead() + "<span>Start</span>";
+    $("#start").innerHTML = hugoHead() + "<span>Start</span>";
     const m = $("#startmenu");
     const items = [...APPS.map((a) => [a.icon, a.label, a.open]), null,
       ["drill", "Practice drill…", toggleDrill],
@@ -418,20 +418,20 @@
   function toggleDrill() {
     const on = !(S && S.drill);
     openWindow("drill", "Practice drill", "drill",
-      on ? `<p>A drill <b>pretends</b> the internet is down so you can practice with Frosty.</p><p>Nothing gets turned off, and you can stop it any time from the Start menu.</p>`
+      on ? `<p>A drill <b>pretends</b> the internet is down so you can practice with Hugo.</p><p>Nothing gets turned off, and you can stop it any time from the Start menu.</p>`
          : `<p>A practice drill is running. Stop it now?</p>`,
       { width: 420, actions: [[on ? "Start practice" : "Stop practice", async () => {
         await post("/api/drill", { on });
         closeWindow("drill");
         await refresh();
-        if (!on) frosty("happy", "Practice is over. Nice work! Everything's back to normal.");
+        if (!on) hugo("happy", "Practice is over. Nice work! Everything's back to normal.");
       }, true], ["Cancel", () => closeWindow("drill")]] });
   }
   function about() {
     openWindow("about", "About ICE BOX", "info", `
-      <div style="display:flex;gap:12px;align-items:center"><div style="width:90px">${frostySVG("happy")}</div>
+      <div style="display:flex;gap:12px;align-items:center"><div style="width:90px">${hugoSVG("happy")}</div>
       <div><h2>ICE BOX</h2><p><b>I</b>n <b>C</b>ase of <b>E</b>mergency.</p>
-      <p>Your home's helper. It works even when the internet doesn't. Set up for this house by ${esc(C.contact_name)} (and Frosty).</p>
+      <p>Your home's helper. It works even when the internet doesn't. Set up for this house by ${esc(C.contact_name)} (and Hugo).</p>
       ${C.demo ? "<p><b>Demo mode:</b> the data on this screen is made up.</p>" : ""}</div></div>`,
       { width: 440, actions: [["OK", () => closeWindow("about"), true]] });
   }
@@ -456,9 +456,9 @@
     renderGadget();
     if (S.level !== lastLevel) {
       renderIcons();
-      if (lastLevel !== null || S.level !== "ok") frostyFromState();
+      if (lastLevel !== null || S.level !== "ok") hugoFromState();
       if (lastLevel === "ice" && S.level !== "ice" && lastInternet === false && internetOk)
-        frosty("happy", "Good news! The internet is back. Everything's working again.");
+        hugo("happy", "Good news! The internet is back. Everything's working again.");
       lastLevel = S.level;
     }
     lastInternet = internetOk;
@@ -501,15 +501,15 @@
 
   // ---------------- Boot ----------------
   $("#gadget .titlebar").insertAdjacentHTML("afterbegin", ICONS.info);
-  $("#frosty").innerHTML = frostySVG("happy");
-  $("#frosty").addEventListener("click", frostyMenu);
+  $("#hugo").innerHTML = hugoSVG("happy");
+  $("#hugo").addEventListener("click", hugoMenu);
   renderGadget();
   tickClock();
   setInterval(tickClock, 10000);
   snow();
   fetch("/api/config", { cache: "no-store" }).then((r) => r.json()).then((c) => Object.assign(C, c)).catch(() => {})
     .then(() => loadGuides()).then(() => { buildApps(); buildStart(); renderIcons(); return refresh(); }).then(() => {
-    frostyFromState();
+    hugoFromState();
     // Deep links, e.g. /?open=help from a phone notification: open that app straight away.
     const want = new URLSearchParams(location.search).get("open");
     const app = APPS.find((a) => a.id === want);

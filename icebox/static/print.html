@@ -36,7 +36,7 @@
 <body>
 <div class="noprint"><button onclick="print()">🖨 Print this page</button> <a href="/">← back to ICE BOX</a></div>
 <header>
-  <div class="f" id="frosty"></div>
+  <div class="f" id="hugo"></div>
   <div><h1>THE PAPER ICE BOX</h1>
   <p><b>In Case of Emergency.</b> Keep this by the fridge. It works when every screen is dark.</p></div>
 </header>
@@ -50,11 +50,11 @@
 
 <footer><span id="where"></span><span id="printed"></span></footer>
 
-<script src="/frosty.js"></script>
+<script src="/hugo.js"></script>
 <script>
 (async () => {
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  document.getElementById("frosty").innerHTML = frostySVG("happy").replace(/<animate[^>]*\/>/g, "");
+  document.getElementById("hugo").innerHTML = hugoSVG("happy").replace(/<animate[^>]*\/>/g, "");
   const [C, contacts, guides] = await Promise.all(["/api/config", "/api/contacts", "/api/guides"].map((u) => fetch(u).then((r) => r.json())));
   const fill = (t) => String(t).replaceAll("{contact}", C.contact_name).replaceAll("{router}", C.router_name).replaceAll("{user}", C.user_name);
   const note = document.getElementById("note");

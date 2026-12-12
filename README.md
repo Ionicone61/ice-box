@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/frosty.png" width="128" alt="Frosty the yeti"></p>
+<p align="center"><img src="docs/hugo.png" width="128" alt="Hugo the yeti"></p>
 
 <h1 align="center">ICE BOX</h1>
 <p align="center"><b>I</b>n <b>C</b>ase of <b>E</b>mergency: a homelab front end for the people who <i>didn't</i> build the homelab.</p>
@@ -25,13 +25,13 @@
 >
 > ICE BOX would not exist without **[SquachWatch-CYD](https://github.com/skizzophrenic/SquachWatch-CYD)**.
 > Its throwback look and its friendly, Clippy-style sidekick that walks you through what's going on
-> showed that a homelab gadget can be *fun and approachable*, not just technical. Frosty the yeti is a
+> showed that a homelab gadget can be *fun and approachable*, not just technical. Hugo the yeti is a
 > direct tribute to that idea, which is why he's a cousin of the Squach. 🧊
 >
 > If you have a Cheap Yellow Display, **go [star and try SquachWatch](https://github.com/skizzophrenic/SquachWatch-CYD)**.
 > Thank you, TalkingSasquach!
 
-<p align="center"><a href="https://ionicone61.github.io/ice-box/"><img src="docs/demo.gif" width="640" alt="ICE BOX in action: the internet drops, the desktop switches to ICE mode, and Frosty walks through what to do until it's back"></a></p>
+<p align="center"><a href="https://ionicone61.github.io/ice-box/"><img src="docs/demo.gif" width="640" alt="ICE BOX in action: the internet drops, the desktop switches to ICE mode, and Hugo walks through what to do until it's back"></a></p>
 
 <p align="center"><b><a href="https://ionicone61.github.io/ice-box/">▶ Try the live demo in your browser</a></b><br>
 <sub>No install, fake data. Use the yellow <i>Live demo</i> button to pull the plug on the internet and see what happens.</sub></p>
@@ -41,14 +41,14 @@ assistant that answers trivia. ICE BOX is the opposite. It's for the **rest of t
 needs to know, on a bad day with no internet, **"Are we OK? What should I do? How do I reach you?"**
 
 It looks like a frozen 90s desktop (bevelled windows, a Start menu, a taskbar) because that's a computer
-almost everyone already knows how to use. Its helper is **Frosty**, a yeti who pops up in a speech bubble,
+almost everyone already knows how to use. Its helper is **Hugo**, a yeti who pops up in a speech bubble,
 explains what's going on in plain words, and walks you through what to do step by step.
 
 ## Features
 
 - **"Are we OK?" panel.** Always on screen, in plain English, never "VM 104 down".
 - **ICE mode.** When the internet drops, the whole desktop rearranges itself: help, messaging and status
-  come first, entertainment fades back, and Frosty offers a walkthrough. When it's back, he says so.
+  come first, entertainment fades back, and Hugo offers a walkthrough. When it's back, he says so.
 - **Guides that read the sensors.** "Internet is down" checks whether the router answers, tells you whether to
   restart it, and ticks itself off when the connection returns. Built-in guides cover a medical emergency, the
   internet, a power cut, severe weather, "can't reach the admin" and "something's not working". They are plain
@@ -59,7 +59,7 @@ explains what's going on in plain words, and walks you through what to do step b
   "paper ICE BOX" with the numbers and a short version of every guide, for when every screen is dark.
 - **Phone alerts.** ICE BOX switches a Home Assistant `input_boolean` when ICE mode starts or a drill runs, so an
   HA automation can push a "tap for help" notification to phones.
-- **Practice drills.** Fake an outage from the Start menu and rehearse with Frosty. Nothing is switched off.
+- **Practice drills.** Fake an outage from the Start menu and rehearse with Hugo. Nothing is switched off.
 - **Message button.** Quick buttons ("I'm OK", "The power is out") send to the admin's phone through Home Assistant.
 - **Lights, Library, Movies.** Home Assistant light groups, plus links to local services such as Kiwix and Jellyfin
   that keep working offline.
@@ -68,7 +68,7 @@ explains what's going on in plain words, and walks you through what to do step b
 - **Works anywhere.** A Raspberry Pi touchscreen (800×480), phones (add to home screen), any browser.
 - **Fully local.** No cloud, no web fonts, no CDNs, no build step. One Python file with no dependencies, plus static files.
 
-| ICE mode | Frosty's guide | Phone |
+| ICE mode | Hugo's guide | Phone |
 |---|---|---|
 | <img src="docs/ice-mode.png" width="320"> | <img src="docs/guide.png" width="320"> | <img src="docs/phone.png" width="150"> |
 
@@ -85,7 +85,7 @@ docker run --rm -p 8088:8088 -v "$PWD/icebox:/app:ro" \
   python:3.13-alpine python -u /app/server.py
 ```
 
-Open <http://localhost:8088>. Try **Start → Practice drill…** to see ICE mode, and tap Frosty.
+Open <http://localhost:8088>. Try **Start → Practice drill…** to see ICE mode, and tap Hugo.
 No Docker? Run `ICEBOX_DEMO=1 ICEBOX_CONFIG=icebox/config.example.json ICEBOX_DATA=./data python3 icebox/server.py` (Python 3.9+).
 
 ## Real setup
@@ -103,7 +103,7 @@ No Docker? Run `ICEBOX_DEMO=1 ICEBOX_CONFIG=icebox/config.example.json ICEBOX_DA
 
 | Key | What it does |
 |---|---|
-| `contact_name` | Who the **Message** button reaches ("Message Sam"). It also appears in Frosty's lines. |
+| `contact_name` | Who the **Message** button reaches ("Message Sam"). It also appears in Hugo's lines. |
 | `user_name` | The sender name on messages. |
 | `home_assistant_url` | For example `http://homeassistant.local:8123`. Can be overridden with the `HA_URL` env var. |
 | `internet_targets` | IPs pinged to decide whether the internet is up. ICE mode starts after ~20 s of all of them failing. |
@@ -114,7 +114,7 @@ No Docker? Run `ICEBOX_DEMO=1 ICEBOX_CONFIG=icebox/config.example.json ICEBOX_DA
 | `weather_entity` | Optional `weather.*` entity. |
 | `notify_services` | HA notify services for messages, e.g. `["mobile_app_sams_phone"]`. A local [ntfy](https://ntfy.sh) server also works without internet. |
 | `library_url`, `movies_url` | Optional local links (Kiwix, Jellyfin). The icon is hidden when blank. |
-| `smart_lights_need_internet` | `true` if your bulbs are cloud-controlled. Frosty then says "use the wall switch" in ICE mode. |
+| `smart_lights_need_internet` | `true` if your bulbs are cloud-controlled. Hugo then says "use the wall switch" in ICE mode. |
 | `power_note` | What the Power window says until you connect a UPS. |
 | `quick_messages` | The one-tap message buttons. |
 | `library_shelves` | `[{key, title, icon, hint, books}]`. `books` are Kiwix book names **without** the date (`mdwiki_en_all`); ICE BOX looks up the current version in the Kiwix catalog. Icons: `medical`, `water`, `tools`, `shelter`, `library`, `weather`. Blank means the Library opens Kiwix directly. |
@@ -143,7 +143,7 @@ dashboard after 10 idle minutes. The dashboard must allow being shown in a frame
 
 ### Phones
 
-Open `http://<host>:8088` in Chrome or Safari, then **Add to Home screen**. Frosty becomes the app icon.
+Open `http://<host>:8088` in Chrome or Safari, then **Add to Home screen**. Hugo becomes the app icon.
 
 ### Deep links
 
@@ -163,7 +163,7 @@ actions:
   - action: notify.mobile_app_jordans_phone
     data:
       title: "{{ 'ICE BOX: practice drill' if trigger.id == 'drill' else 'ICE BOX: the internet is down' }}"
-      message: "The house is OK. Tap to open ICE BOX and Frosty will walk you through it."
+      message: "The house is OK. Tap to open ICE BOX and Hugo will walk you through it."
       data: { clickAction: "http://icebox.local:8088/?open=help", tag: icebox, ttl: 0, priority: high }
 ```
 
@@ -208,17 +208,19 @@ The guide and numbers editors can be protected with `ops_pin`. **Keep it on your
 - ~~The library sorted into topics~~ (done)
 - Local voice and AI answers grounded in the offline library
 
-## Meet Frosty
+## Meet Hugo
 
-<img src="docs/frosty-avatar.png" width="160" align="right" alt="Frosty the yeti">
+<img src="docs/hugo-avatar.png" width="160" align="right" alt="Hugo the yeti">
 
-Frosty is a yeti because a household helper for emergencies should feel calm and friendly, not like a
-control room. He's drawn entirely in code (`icebox/static/frosty.js`), so there are no image files to load,
+*(Hugo was called Frosty until v0.3.x; same yeti, new name.)*
+
+Hugo is a yeti because a household helper for emergencies should feel calm and friendly, not like a
+control room. He's drawn entirely in code (`icebox/static/hugo.js`), so there are no image files to load,
 he stays crisp at any size, and you can restyle him. He has three moods: **happy** (all good),
 **thinking** (something needs a look) and **alert** (ICE mode). He blinks, bobs, waves when he has
 something to say, and hops when it's urgent.
 
-Feel free to use Frosty as an avatar or sticker for your own ICE BOX: `docs/frosty-avatar.png`.
+Feel free to use Hugo as an avatar or sticker for your own ICE BOX: `docs/hugo-avatar.png`.
 
 ## Credits and inspiration
 
@@ -227,7 +229,7 @@ ICE BOX stands on the shoulders of these projects:
 - **[SquachWatch-CYD](https://github.com/skizzophrenic/SquachWatch-CYD)** by TalkingSasquach
   ([@skizzophrenic](https://github.com/skizzophrenic)), the main inspiration. Its throwback
   look and a friendly, Clippy-style character that walks the user through what's happening are the direct
-  inspiration for Frosty and the retro desktop. It showed that a little character makes technical things
+  inspiration for Hugo and the retro desktop. It showed that a little character makes technical things
   approachable. If you have a CYD or a LilyGo T-Watch, go check it out.
 - **[Project N.O.M.A.D.](https://github.com/Crosstalk-Solutions/project-nomad)** by Crosstalk Solutions. It
   proved there's real appetite for offline-first home servers (offline Wikipedia, maps, local AI). ICE BOX aims
@@ -236,7 +238,7 @@ ICE BOX stands on the shoulders of these projects:
 - **[Cairn](https://github.com/dbeley/cairn)** by dbeley, a declarative take on the same offline-server idea.
   It helped clarify the gap ICE BOX fills: a link dashboard isn't guidance.
 - The classic **Office Assistant** from late-90s desktops, for proving that a helper in a speech bubble is
-  instantly understood, even if it was sometimes annoying. Frosty tries hard to only speak when it matters.
+  instantly understood, even if it was sometimes annoying. Hugo tries hard to only speak when it matters.
 - The projects ICE BOX builds on or recommends pairing with: [Home Assistant](https://www.home-assistant.io),
   [Uptime Kuma](https://github.com/louislam/uptime-kuma), [Kiwix](https://kiwix.org),
   [Jellyfin](https://jellyfin.org), [ntfy](https://ntfy.sh) and [Meshtastic](https://meshtastic.org).
@@ -253,4 +255,4 @@ The live demo is the real front end plus `demo/demo.js`, which answers the API i
 
 ## License
 
-MIT. Frosty is part of the project and covered by the same license.
+MIT. Hugo is part of the project and covered by the same license.

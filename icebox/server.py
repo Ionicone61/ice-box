@@ -1,4 +1,4 @@
-"""ICE BOX — "In Case of Emergency" household console with Frosty the yeti.
+"""ICE BOX — "In Case of Emergency" household console with Hugo the yeti.
 
 Serves the ice desktop (static/) and a small JSON API:
   GET  /api/config           names, links and quick messages for the front end
@@ -407,14 +407,16 @@ def household():
     else:
         headline = "Everything's OK"
 
+    says = hugo_says(worst, services, home, drill)
     return {"level": worst, "ice": ice, "drill": drill, "demo": CFG["demo"], "headline": headline, "cards": cards,
             "lights": lights, "people": people, "weather": weather,
-            "frosty": frosty_says(worst, services, home, drill),
+            "hugo": says,
+            "frosty": says,  # Hugo's old name: kept for one release so an app.js cached on a phone still works
             "messages": load_json("messages.json", [])[-5:],
             "updated": datetime.fromtimestamp(r["updated"] or time.time()).strftime("%-I:%M %p")}
 
 
-def frosty_says(level, services, home, drill):
+def hugo_says(level, services, home, drill):
     c = CFG["contact_name"]
     if drill:
         return {"mood": "alert", "text": "This is a practice run. Let's pretend the internet just went out. "
@@ -428,7 +430,7 @@ def frosty_says(level, services, home, drill):
         what = f"{first} isn't answering" if first else home["line"].lower()
         return {"mood": "think", "text": f"Mostly fine, but {what}. You don't need to fix it, "
                 f"but you could let {c} know.", "action": "message"}
-    return {"mood": "happy", "text": "Hi, I'm Frosty! Everything at home looks good. "
+    return {"mood": "happy", "text": "Hi, I'm Hugo! Everything at home looks good. "
             "Tap any icon, or tap me if you need help.", "action": None}
 
 

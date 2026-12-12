@@ -157,16 +157,16 @@ textarea.msg { width: 100%; min-height: 84px; font: inherit; font-size: 16px; pa
 .choice button { text-align: left; }
 .check { padding: 8px 10px; margin: 8px 0; display: flex; gap: 8px; align-items: center; font-size: 15px; }
 
-/* ---------- Frosty ---------- */
-#frosty { position: fixed; right: 8px; bottom: calc(var(--taskbar-h) + 4px); z-index: 9000; width: 112px; height: 124px; cursor: pointer; }
-#frosty svg { width: 100%; height: 100%; overflow: visible; }
-#frosty .bob { animation: bob 3.2s ease-in-out infinite; transform-origin: 60px 130px; }
+/* ---------- Hugo ---------- */
+#hugo { position: fixed; right: 8px; bottom: calc(var(--taskbar-h) + 4px); z-index: 9000; width: 112px; height: 124px; cursor: pointer; }
+#hugo svg { width: 100%; height: 100%; overflow: visible; }
+#hugo .bob { animation: bob 3.2s ease-in-out infinite; transform-origin: 60px 130px; }
 @keyframes bob { 50% { transform: translateY(-3px) scaleY(1.015); } }
 .lid { transform-box: fill-box; transform-origin: center; transform: scaleY(0); animation: blink 5s infinite; }
 @keyframes blink { 0%, 94%, 100% { transform: scaleY(0); } 97% { transform: scaleY(1); } }
-#frosty.wave .arm-r { animation: wave .5s ease-in-out 3; transform-box: fill-box; transform-origin: 20% 80%; }
+#hugo.wave .arm-r { animation: wave .5s ease-in-out 3; transform-box: fill-box; transform-origin: 20% 80%; }
 @keyframes wave { 50% { transform: rotate(-28deg); } }
-#frosty.alert .bob { animation: hop .6s ease-in-out 2; }
+#hugo.alert .bob { animation: hop .6s ease-in-out 2; }
 @keyframes hop { 40% { transform: translateY(-10px); } }
 
 #bubble {
@@ -235,7 +235,7 @@ body.ice #icebadge { display: inline-block; }
   .icon { height: 92px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #frosty .bob, .lid, .dot.ice { animation: none; }
+  #hugo .bob, .lid, .dot.ice { animation: none; }
 }
 
 /* ---------- Phase 2: library shelves, numbers ---------- */

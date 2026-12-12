@@ -1,7 +1,7 @@
 {
   "name": "ICE BOX",
   "short_name": "ICE BOX",
-  "description": "In Case of Emergency: the home's helper, with Frosty.",
+  "description": "In Case of Emergency: the home's helper, with Hugo.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "any",

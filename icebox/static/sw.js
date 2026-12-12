@@ -1,6 +1,6 @@
 // Keeps the ICE BOX shell available even if the Pi blips; API calls always go to the network.
-const CACHE = "icebox-v2";
-const SHELL = ["/", "/style.css", "/app.js", "/frosty.js", "/icons.js", "/manifest.json", "/icon.svg"];
+const CACHE = "icebox-v3";
+const SHELL = ["/", "/style.css", "/app.js", "/hugo.js", "/icons.js", "/manifest.json", "/icon.svg"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(
   caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));

@@ -40,7 +40,7 @@
   <section><h2>Links</h2><table id="links"></table></section>
   <section><h2>Entities (via HA)</h2><table id="ents"></table></section>
   <section><h2>Message log</h2><pre id="msgs"></pre></section>
-  <section class="wide"><h2>Guides (Frosty's walkthroughs)</h2>
+  <section class="wide"><h2>Guides (Hugo's walkthroughs)</h2>
     <div id="glist"></div>
     <div id="gedit" hidden>
       <textarea id="gtext" spellcheck="false"></textarea>
@@ -53,7 +53,7 @@
   "start": "first-step",
   "steps": {
     "first-step": {
-      "text": "What Frosty says. {contact} {router} {user} {down} are filled in.",
+      "text": "What Hugo says. {contact} {router} {user} {down} are filled in.",
       "text_if": [{"when": "router_down", "text": "Say this instead when the condition is true"}],
       "check": {"label": "Internet is back", "when": "internet_ok"},
       "choices": [["Button label", "next-step"], ["Only if…", "@library:medical", "has_library"]]
@@ -111,7 +111,7 @@ async function loadGuides() {
     const g = gs.find((x) => x.id === b.dataset.id); delete g._custom; edit(g);
   });
   $("#gnew").onclick = () => edit({ id: "new-guide", title: "New guide", icon: "help", menu: "Label in the Help menu", order: 60,
-    summary: ["First thing to do"], start: "one", steps: { one: { text: "What Frosty says first.", choices: [["Done", "@close"]] } } });
+    summary: ["First thing to do"], start: "one", steps: { one: { text: "What Hugo says first.", choices: [["Done", "@close"]] } } });
 }
 function edit(g) { current = g.id; $("#gedit").hidden = false; $("#gtext").value = JSON.stringify(g, null, 2); $("#gmsg").textContent = ""; $("#gtext").focus(); }
 $("#gclose").onclick = () => { $("#gedit").hidden = true; };

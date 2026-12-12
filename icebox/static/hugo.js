@@ -1,5 +1,5 @@
-// Frosty the yeti — drawn as inline SVG so he works offline and stays crisp at any size.
-// frostySVG(mood) -> full body; frostyHead() -> small head for the Start button / icons.
+// Hugo the yeti — drawn as inline SVG so he works offline and stays crisp at any size.
+// hugoSVG(mood) -> full body; hugoHead() -> small head for the Start button / icons.
 (function () {
   const OUT = "#7cc3da", NAVY = "#0b2a3a", SKIN = "#bfefff";
 
@@ -71,10 +71,10 @@
       <ellipse cx="60" cy="59.5" rx="3.8" ry="2.6" fill="#2a6f86"/>`;
   }
 
-  window.frostySVG = function (mood = "happy") {
+  window.hugoSVG = function (mood = "happy") {
     const f = FACES[mood] || FACES.happy;
     const id = "f" + Math.random().toString(36).slice(2, 7);
-    return `<svg viewBox="0 0 120 132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Frosty the yeti">
+    return `<svg viewBox="0 0 120 132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hugo the yeti">
       ${defs(id)}
       <ellipse cx="60" cy="128" rx="32" ry="4" fill="#001c26" opacity=".28"/>
       <g class="bob">
@@ -96,7 +96,7 @@
     </svg>`;
   };
 
-  window.frostyHead = function () {
+  window.hugoHead = function () {
     const id = "h" + Math.random().toString(36).slice(2, 7);
     return `<svg viewBox="18 2 84 84" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       ${defs(id)}${head(id)}
