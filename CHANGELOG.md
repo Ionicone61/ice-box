@@ -1,7 +1,7 @@
 # Changelog
 
 
-## Unreleased
+## v0.4.0 (2026-12-12)
 
 - **Frosty is now Hugo.** The yeti has a new name everywhere: the UI, the speech bubbles, the README and docs. `frosty.js` is now `hugo.js`. The status API's `frosty` field is now `hugo`; `frosty` is still sent for one release so phones with the old app cached keep working.
 - Service worker cache bumped to `icebox-v3` so installed copies pick up the rename.
