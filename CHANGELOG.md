@@ -5,6 +5,10 @@
 
 - **Frosty is now Hugo.** The yeti has a new name everywhere: the UI, the speech bubbles, the README and docs. `frosty.js` is now `hugo.js`. The status API's `frosty` field is now `hugo`; `frosty` is still sent for one release so phones with the old app cached keep working.
 - Service worker cache bumped to `icebox-v3` so installed copies pick up the rename.
+- **Runs on Windows.** Some homelabs are run from a Windows PC, so `server.py` now works with plain Python on Windows as well as in Docker:
+  - The internet check uses Windows `ping` options there. It only counts a real reply: Windows can exit "OK" for "destination host unreachable". It doesn't flash a console window.
+  - Times like "7:05 PM" are built without the Linux-only `%-I` / `%-d` formats.
+  - The README has PowerShell and autostart instructions.
 
 ## v0.3.0 (2026-12-11)
 

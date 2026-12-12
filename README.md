@@ -88,6 +88,13 @@ docker run --rm -p 8088:8088 -v "$PWD/icebox:/app:ro" \
 Open <http://localhost:8088>. Try **Start → Practice drill…** to see ICE mode, and tap Hugo.
 No Docker? Run `ICEBOX_DEMO=1 ICEBOX_CONFIG=icebox/config.example.json ICEBOX_DATA=./data python3 icebox/server.py` (Python 3.9+).
 
+**Windows** (for homelabs run from a Windows PC). Use Docker Desktop with the same `docker compose up -d`, or run it directly with Python 3.9+ from [python.org](https://www.python.org/downloads/) in PowerShell:
+```powershell
+$env:ICEBOX_DEMO = "1"; $env:ICEBOX_CONFIG = "icebox\config.example.json"; $env:ICEBOX_DATA = ".\data"
+py icebox\server.py
+```
+Allow Python through Windows Firewall when asked if phones on your network should reach it. To start it with Windows, add a Task Scheduler task that runs `pythonw icebox\server.py` at log-on, with the same variables set.
+
 ## Real setup
 
 1. **Create a Home Assistant user for ICE BOX.** Go to Settings → People → Users → Add user. Make it a

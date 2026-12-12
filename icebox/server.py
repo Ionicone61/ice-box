@@ -15,6 +15,7 @@ with made-up data and no Home Assistant at all.
 import json
 import os
 import random
+import re
 import subprocess
 import threading
 import time
@@ -115,20 +116,40 @@ def save_json(name, obj):
 settings = load_json("settings.json", {"drill": False})
 
 
+def clock(dt):
+    """'7:05 PM'. Built by hand: strftime's %-I (no leading zero) doesn't exist on Windows."""
+    return f"{dt.hour % 12 or 12}:{dt:%M %p}"
+
+
+def stamp(dt):
+    """'Dec 5, 7:05 PM'"""
+    return f"{dt:%b} {dt.day}, {clock(dt)}"
+
+
+WINDOWS = os.name == "nt"
+
+
 def ping(host):
+    """Round-trip time in ms, 0.0 if it answered without a time, None if unreachable."""
+    if WINDOWS:   # Windows ping: -n count, -w timeout in ms; no console window popping up
+        cmd, extra = ["ping", "-n", "1", "-w", "2000", host], {"creationflags": getattr(subprocess, "CREATE_NO_WINDOW", 0)}
+    else:
+        cmd, extra = ["ping", "-c", "1", "-W", "2", host], {}
     try:
-        r = subprocess.run(["ping", "-c", "1", "-W", "2", host], capture_output=True, text=True, timeout=4)
+        r = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=4, **extra)
     except (OSError, subprocess.TimeoutExpired):
         return None
-    if r.returncode != 0:
+    return parse_ping(r.returncode, r.stdout, WINDOWS)
+
+
+def parse_ping(code, out, windows=False):
+    if code != 0:
         return None
-    for part in r.stdout.split():
-        if part.startswith("time="):
-            try:
-                return float(part[5:])
-            except ValueError:
-                pass
-    return 0.0
+    # Windows can exit 0 for "Destination host unreachable"; a real reply always has TTL=
+    if windows and "TTL=" not in out.upper():
+        return None
+    m = re.search(r"time[=<]\s*([\d.]+)", out)
+    return float(m.group(1)) if m else 0.0
 
 
 def ha(method, path, body=None, timeout=6):
@@ -278,7 +299,6 @@ def kiwix_catalog():
     """name -> {id, title, path}, cached 10 minutes. Prefers the 'maxi' flavour when a name has several."""
     if time.time() - _library["at"] < 600 or not CFG["library_url"] or CFG["demo"]:
         return _library["books"]
-    import re
     books = {}
     try:
         with urllib.request.urlopen(CFG["library_url"].rstrip("/") + "/catalog/v2/entries?count=500", timeout=8) as r:
@@ -413,7 +433,7 @@ def household():
             "hugo": says,
             "frosty": says,  # Hugo's old name: kept for one release so an app.js cached on a phone still works
             "messages": load_json("messages.json", [])[-5:],
-            "updated": datetime.fromtimestamp(r["updated"] or time.time()).strftime("%-I:%M %p")}
+            "updated": clock(datetime.fromtimestamp(r["updated"] or time.time()))}
 
 
 def hugo_says(level, services, home, drill):
@@ -558,7 +578,7 @@ class Handler(SimpleHTTPRequestHandler):
                 except (urllib.error.URLError, OSError):
                     pass
             log = load_json("messages.json", [])
-            log.append({"at": datetime.now().strftime("%b %-d, %-I:%M %p"), "from": sender, "text": text,
+            log.append({"at": stamp(datetime.now()), "from": sender, "text": text,
                         "delivered": bool(sent)})
             save_json("messages.json", log[-100:])
             return self.send_json({"ok": bool(sent), "sent": sent})
