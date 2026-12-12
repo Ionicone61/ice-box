@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICE BOX kiosk</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<style>
+  /* Wall-screen shell: shows your own dashboard ("panel") or ICE BOX, with a toggle.
+     ICE mode (or a drill) always switches to ICE BOX; idle time returns to the default view. */
+  html, body { margin: 0; height: 100%; background: #021018; overflow: hidden; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #021018; }
+  iframe[hidden] { display: none; }
+  #toggle {
+    position: fixed; top: 6px; left: 214px; z-index: 50; display: none;
+    font: bold 13px/1 "DejaVu Sans", Verdana, sans-serif; letter-spacing: .5px;
+    padding: 7px 12px; border-radius: 16px; cursor: pointer;
+    color: #002230; background: #8cf7ff; border: 2px solid #00d8ff;
+    box-shadow: 0 0 10px rgba(0, 216, 255, .6); opacity: .92;
+  }
+  #toggle.onice { background: #0b2a3a; color: #8cf7ff; }
+  #toggle:active { transform: scale(.96); }
+</style>
+</head>
+<body>
+<iframe id="ice" title="ICE BOX" src="/"></iframe>
+<iframe id="panel" title="Dashboard" hidden></iframe>
+<button id="toggle" type="button"></button>
+<script>
+(async () => {
+  const IDLE_MS = 10 * 60 * 1000;
+  const ice = document.getElementById("ice"), panel = document.getElementById("panel"), btn = document.getElementById("toggle");
+  let C = {};
+  try { C = await (await fetch("/api/config", { cache: "no-store" })).json(); } catch {}
+  const panelUrl = (C.kiosk_panel_url || "").replaceAll("{host}", location.hostname);
+  if (!panelUrl) return;                         // no panel configured: plain ICE BOX
+  panel.src = panelUrl;
+  btn.style.display = "block";
+
+  let view = "panel", forced = false, lastTouch = Date.now();
+  const show = (v) => {
+    view = v;
+    ice.hidden = v !== "ice";
+    panel.hidden = v !== "panel";
+    btn.textContent = v === "ice" ? "📊 Panel" : "❄ ICE BOX";
+    btn.classList.toggle("onice", v === "ice");
+  };
+  btn.addEventListener("click", () => { if (!forced) { lastTouch = Date.now(); show(view === "ice" ? "panel" : "ice"); } });
+
+  // ICE BOX is same-origin, so its taps count as activity
+  const touched = () => (lastTouch = Date.now());
+  ice.addEventListener("load", () => {
+    try { ["pointerdown", "keydown"].forEach((e) => ice.contentDocument.addEventListener(e, touched, true)); } catch {}
+  });
+  ["pointerdown", "keydown"].forEach((e) => addEventListener(e, touched, true));
+
+  async function check() {
+    let S = null;
+    try { S = await (await fetch("/api/state", { cache: "no-store" })).json(); } catch {}
+    const emergency = !!(S && S.ice);
+    if (emergency && !forced) { forced = true; show("ice"); }
+    else if (!emergency && forced) { forced = false; show("panel"); }
+    if (!forced && view === "ice" && Date.now() - lastTouch > IDLE_MS) show("panel");
+    btn.style.opacity = forced ? "0" : ".92";   // in ICE mode the screen stays on ICE BOX
+    btn.disabled = forced;
+  }
+  show("panel");
+  check();
+  setInterval(check, 5000);
+})();
+</script>
+</body>
+</html>

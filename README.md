@@ -123,6 +123,8 @@ No Docker? Run `ICEBOX_DEMO=1 ICEBOX_CONFIG=icebox/config.example.json ICEBOX_DA
 | `ha_ice_boolean`, `ha_drill_boolean` | Optional HA `input_boolean` entities ICE BOX turns on/off for ICE mode and drills. Create them in HA first (Settings → Helpers → Toggle), then point a notification automation at them. The ICE BOX HA user needs no extra rights. |
 | `ops_pin` | If set, saving guides or numbers from `/ops` asks for this PIN. |
 | `ops_extra_entities`, `ops_links` | Extra entities and links for the operator page. `{host}` in a link becomes the current hostname. |
+| `start_links` | Extra Start menu items `[{name, url, icon}]`, for example your blog or wiki. They open in an ICE BOX window, or a new tab on phones. |
+| `kiosk_panel_url` | Optional: your existing dashboard, for the `/kiosk` wall-screen toggle (see below). `{host}` works here too. |
 
 ### Raspberry Pi wall panel
 
@@ -133,6 +135,11 @@ chromium --kiosk --noerrdialogs --disable-infobars --no-first-run --ozone-platfo
 ```
 
 Windows tidy themselves away after 5 minutes without a touch.
+
+**Already have a wall dashboard?** Set `kiosk_panel_url` and point the kiosk at **`/kiosk`** instead.
+The screen then shows your dashboard by default, with a small **❄ ICE BOX** button to flip over. It switches to ICE BOX
+**automatically** when ICE mode (or a drill) starts, goes back when it clears, and returns from ICE BOX to the
+dashboard after 10 idle minutes. The dashboard must allow being shown in a frame. Phones keep using the normal `/`.
 
 ### Phones
 

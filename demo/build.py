@@ -14,7 +14,7 @@ SRC = os.path.join(ROOT, "icebox", "static")
 OUT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "site"))
 
 shutil.rmtree(OUT, ignore_errors=True)
-shutil.copytree(SRC, OUT, ignore=shutil.ignore_patterns("sw.js"))
+shutil.copytree(SRC, OUT, ignore=shutil.ignore_patterns("sw.js", "kiosk.html"))
 for f in ("demo.js", "demo-frame.html"):
     shutil.copy(os.path.join(ROOT, "demo", f), OUT)
 

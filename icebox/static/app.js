@@ -402,6 +402,8 @@
     const items = [...APPS.map((a) => [a.icon, a.label, a.open]), null,
       ["drill", "Practice drill…", toggleDrill],
       ["print", "Print the paper ICE BOX", () => window.open("/print", "_blank")],
+      ...(C.start_links || []).map((l, n) => [ICONS[l.icon] ? l.icon : "internet", l.name,
+        () => openFrame("link" + n, l.name, ICONS[l.icon] ? l.icon : "internet", l.url)]),
       ["ops", `${C.contact_name}'s side (Ops)`, () => (location.href = "/ops")],
       ["info", "About ICE BOX", about]];
     m.innerHTML = `<div class="side"><b>ICE</b> BOX</div><ul>${items.map((it, i) => it

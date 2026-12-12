@@ -57,7 +57,9 @@ DEFAULTS = {
     "ha_ice_boolean": "",                 # e.g. input_boolean.icebox_ice_mode: ICE BOX switches it so HA can alert phones
     "ha_drill_boolean": "",               # e.g. input_boolean.icebox_drill
     "ops_pin": "",                        # if set, edits from /ops need this PIN
-    "print_note": "",                     # extra text on the printed sheet (e.g. where the flashlights are)
+    "print_note": "",
+    "kiosk_panel_url": "",                # optional dashboard for /kiosk to toggle with ICE BOX ("{host}" = this host)
+    "start_links": [],                    # extra Start menu items: [{"name", "url", "icon"}], opened in an ICE BOX window                     # extra text on the printed sheet (e.g. where the flashlights are)
     "demo": False,
 }
 GUIDES_DIR = os.path.join(HERE, "guides")
@@ -432,7 +434,7 @@ def frosty_says(level, services, home, drill):
 
 def public_config():
     c = {k: CFG[k] for k in ("contact_name", "user_name", "router_name", "library_url", "movies_url",
-                             "quick_messages", "smart_lights_need_internet", "print_note", "demo")}
+                             "quick_messages", "smart_lights_need_internet", "print_note", "start_links", "kiosk_panel_url", "demo")}
     c["ops_pin_required"] = bool(CFG["ops_pin"])
     return c
 
@@ -498,6 +500,8 @@ class Handler(SimpleHTTPRequestHandler):
             self.path = "/ops.html"
         if self.path in ("/print", "/print/"):
             self.path = "/print.html"
+        if self.path in ("/kiosk", "/kiosk/"):
+            self.path = "/kiosk.html"
         return super().do_GET()
 
     def ops_allowed(self):

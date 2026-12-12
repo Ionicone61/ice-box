@@ -134,5 +134,7 @@
   "ha_ice_boolean": "input_boolean.icebox_ice_mode",
   "ha_drill_boolean": "input_boolean.icebox_drill",
   "print_note": "Flashlights are in the hall closet.",
-  "ops_pin": ""
+  "ops_pin": "",
+  "start_links": [],
+  "kiosk_panel_url": ""
 }

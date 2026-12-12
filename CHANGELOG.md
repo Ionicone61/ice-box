@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.3.0 (2026-12-11)
+
+### New
+- **`/kiosk` wall-screen shell.** Keep your existing dashboard on the wall screen and toggle to ICE BOX with one tap.
+  It switches to ICE BOX automatically in ICE mode or a drill, switches back when it clears, and returns to the dashboard after 10 idle minutes.
+  Set `kiosk_panel_url` in `config.json`.
+- **Custom Start menu links** (`start_links`): add your own pages, which open in an ICE BOX window or a new tab on phones.
+
 ## v0.2.0 (2026-12-11)
 
 ### New
