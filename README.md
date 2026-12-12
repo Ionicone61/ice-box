@@ -19,6 +19,17 @@
   <a href="#credits-and-inspiration">Credits</a>
 </p>
 
+> [!NOTE]
+> ## 🦶 A big thank you to TalkingSasquach ([@skizzophrenic](https://github.com/skizzophrenic))
+>
+> ICE BOX would not exist without **[SquachWatch-CYD](https://github.com/skizzophrenic/SquachWatch-CYD)**.
+> Its throwback look and its friendly, Clippy-style sidekick that walks you through what's going on
+> showed that a homelab gadget can be *fun and approachable*, not just technical. Frosty the yeti is a
+> direct tribute to that idea, which is why he's a cousin of the Squach. 🧊
+>
+> If you have a Cheap Yellow Display, **go [star and try SquachWatch](https://github.com/skizzophrenic/SquachWatch-CYD)**.
+> Thank you, TalkingSasquach!
+
 <p align="center"><img src="docs/desktop.png" width="640" alt="The ICE BOX desktop: icons, an 'Are we OK?' panel and Frosty the yeti"></p>
 
 Most homelab dashboards are built for the person who built them: CPU graphs, container lists, a voice
@@ -202,7 +213,8 @@ Feel free to use Frosty as an avatar or sticker for your own ICE BOX: `docs/fros
 
 ICE BOX stands on the shoulders of these projects:
 
-- **[SquachWatch-CYD](https://github.com/skizzophrenic/SquachWatch-CYD)** by skizzophrenic. Its throwback
+- **[SquachWatch-CYD](https://github.com/skizzophrenic/SquachWatch-CYD)** by TalkingSasquach
+  ([@skizzophrenic](https://github.com/skizzophrenic)), the main inspiration. Its throwback
   look and a friendly, Clippy-style character that walks the user through what's happening are the direct
   inspiration for Frosty and the retro desktop. It showed that a little character makes technical things
   approachable. If you have a CYD or a LilyGo T-Watch, go check it out.
