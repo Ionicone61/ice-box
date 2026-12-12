@@ -1,0 +1,15 @@
+services:
+  icebox:
+    image: python:3.13-alpine
+    container_name: icebox
+    restart: unless-stopped
+    ports:
+      - "8088:8088"
+    environment:
+      TZ: "America/New_York"
+      HA_TOKEN: "${HA_TOKEN}"          # put HA_TOKEN=... in a .env file next to this one
+      # ICEBOX_DEMO: "1"               # uncomment to try it with made-up data, no Home Assistant needed
+    volumes:
+      - ./icebox:/app:ro                # code + your config.json
+      - ./data:/data                    # drill state and message log
+    command: python -u /app/server.py

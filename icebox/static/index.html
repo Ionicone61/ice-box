@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#006f8f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ICE BOX">
+<title>ICE BOX</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<main id="desktop">
+  <nav id="icons" aria-label="Desktop"></nav>
+  <section id="gadget" class="window raised" style="position:static;max-height:none" aria-live="polite">
+    <div class="titlebar"><span class="t">Are we OK?</span></div>
+    <div class="body"></div>
+  </section>
+</main>
+
+<div id="frosty" role="button" aria-label="Talk to Frosty" tabindex="0"></div>
+<div id="bubble" role="status" hidden></div>
+
+<div id="startmenu" class="raised" hidden></div>
+<footer id="taskbar">
+  <button id="start" class="btn" aria-label="Start menu"></button>
+  <div id="tasks"></div>
+  <span id="icebadge">ICE</span>
+  <div id="tray" class="sunken" style="background:var(--win)">
+    <span id="traydot" class="dot ok"></span><span id="traytext">…</span>
+    <span id="clock" class="clock"></span>
+  </div>
+</footer>
+
+<script src="/frosty.js"></script>
+<script src="/icons.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

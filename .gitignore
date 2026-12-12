@@ -1,0 +1,5 @@
+# Your house's settings and secrets stay local
+icebox/config.json
+.env
+data/
+__pycache__/

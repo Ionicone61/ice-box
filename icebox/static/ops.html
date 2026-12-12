@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICE BOX Ops</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<style>
+  :root { --ice: #00d8ff; --hi: #8cf7ff; --bg: #03121a; --panel: rgba(0, 216, 255, .06); --ok: #19c37d; --bad: #ff5d73; --warn: #ffb020; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: radial-gradient(ellipse at top, #062a3a, var(--bg) 70%); color: var(--hi);
+         font: 14px/1.45 "DejaVu Sans Mono", "Liberation Mono", ui-monospace, monospace; min-height: 100vh; }
+  header { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid rgba(0,216,255,.3); }
+  header h1 { font-size: 16px; margin: 0; letter-spacing: 3px; color: var(--ice); text-shadow: 0 0 8px rgba(0,216,255,.6); }
+  header a { color: var(--hi); margin-left: auto; }
+  main { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; padding: 12px 16px; }
+  section { background: var(--panel); border: 1px solid rgba(0,216,255,.35); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 0 12px rgba(0,216,255,.08); padding: 10px 12px; }
+  h2 { font-size: 12px; letter-spacing: 2px; color: var(--ice); margin: 0 0 8px; text-transform: uppercase; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 3px 4px; border-bottom: 1px solid rgba(0,216,255,.12); vertical-align: top; word-break: break-all; }
+  td:first-child { color: #6fb7c9; width: 55%; }
+  .ok { color: var(--ok); } .bad { color: var(--bad); } .warn { color: var(--warn); }
+  button { font: inherit; color: var(--bg); background: var(--ice); border: 0; padding: 8px 14px; cursor: pointer; font-weight: bold; }
+  button.off { background: transparent; color: var(--ice); border: 1px solid var(--ice); }
+  pre { margin: 0; white-space: pre-wrap; font-size: 12px; color: #9fe9ff; }
+</style>
+</head>
+<body>
+<header><h1>ICE BOX // OPS</h1><span id="upd"></span>
+  <span id="oplinks"></span><a href="/" style="margin-left:16px">← Home desktop</a></header>
+<main>
+  <section><h2>Mode</h2><div id="mode"></div></section>
+  <section><h2>Links</h2><table id="links"></table></section>
+  <section><h2>Entities (via HA)</h2><table id="ents"></table></section>
+  <section><h2>Message log</h2><pre id="msgs"></pre></section>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const cls = (v) => (v === true || v === "up" || v === "on" || v === "home" || v === "off-ok") ? "ok" : (v === false || v === "down" || v == null) ? "bad" : "";
+async function load() {
+  const o = await (await fetch("/api/ops", { cache: "no-store" })).json();
+  $("#upd").textContent = "poll " + o.updated + (o.demo ? "  [DEMO MODE]" : "");
+  $("#oplinks").innerHTML = (o.links || []).map((l) => `<a href="${esc(l.url.replace("{host}", location.hostname))}" style="margin-left:16px">${esc(l.name)}</a>`).join("");
+  $("#mode").innerHTML = `<table>
+    <tr><td>internet</td><td class="${cls(o.internet)}">${o.internet} since ${esc(o.internet_since)}</td></tr>
+    <tr><td>router ${esc(o.router_ip)}</td><td class="${cls(o.router)}">${o.router}</td></tr>
+    <tr><td>home assistant</td><td class="${cls(o.ha_ok)}">${o.ha_ok}${o.ha_error ? " — " + esc(o.ha_error) : ""}</td></tr>
+    <tr><td>drill</td><td class="${o.drill ? "warn" : ""}">${o.drill}</td></tr></table>
+    <p><button id="drill" class="${o.drill ? "" : "off"}">${o.drill ? "STOP DRILL" : "START DRILL"}</button></p>`;
+  $("#drill").onclick = async () => { await fetch("/api/drill", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ on: !o.drill }) }); load(); };
+  $("#links").innerHTML = Object.entries(o.pings_ms).map(([h, v]) => `<tr><td>ping ${esc(h)}</td><td class="${v == null ? "bad" : "ok"}">${v == null ? "timeout" : v + " ms"}</td></tr>`).join("");
+  $("#ents").innerHTML = Object.entries(o.entities).map(([e, v]) => `<tr><td>${esc(e)}</td><td class="${cls(v)}">${esc(v)}</td></tr>`).join("");
+  $("#msgs").textContent = o.messages.map((m) => `${m.at}  ${m.from}: ${m.text}  [${m.delivered ? "sent" : "FAILED"}]`).join("\n") || "(none)";
+}
+load(); setInterval(load, 5000);
+</script>
+</body>
+</html>

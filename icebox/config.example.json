@@ -1,0 +1,31 @@
+{
+  "contact_name": "Sam",
+  "user_name": "Jordan",
+  "home_assistant_url": "http://homeassistant.local:8123",
+  "internet_targets": ["1.1.1.1", "9.9.9.9"],
+  "router_ip": "192.168.1.1",
+  "router_name": "the internet box (the router by the TV)",
+  "lights": [
+    {"key": "living", "name": "Living room lamps", "entity": "light.living_room"},
+    {"key": "kitchen", "name": "Kitchen lights", "entity": "light.kitchen"},
+    {"key": "bedroom", "name": "Bedroom lights", "entity": "light.bedroom"}
+  ],
+  "services": [
+    {"entity": "sensor.jellyfin_status", "name": "Jellyfin", "meaning": "movies and shows"},
+    {"entity": "sensor.kiwix_status", "name": "Library", "meaning": "the offline library"},
+    {"entity": "sensor.nas_status", "name": "File server", "meaning": "photos and backups"}
+  ],
+  "people": [
+    {"entity": "person.sam", "name": "Sam"},
+    {"entity": "person.jordan", "name": "Jordan"}
+  ],
+  "weather_entity": "weather.forecast_home",
+  "notify_services": ["mobile_app_sams_phone"],
+  "library_url": "http://kiwix.local:8080",
+  "movies_url": "http://jellyfin.local:8096",
+  "smart_lights_need_internet": false,
+  "power_note": "There's no battery backup connected yet, so if the power goes out the servers turn off with it.",
+  "quick_messages": ["I'm OK", "Please call me when you can", "The power is out at home", "The internet is down at home", "I need help"],
+  "ops_extra_entities": [],
+  "ops_links": [{"name": "Home Assistant", "url": "http://homeassistant.local:8123"}]
+}
