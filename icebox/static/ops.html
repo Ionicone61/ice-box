@@ -23,6 +23,13 @@
   button { font: inherit; color: var(--bg); background: var(--ice); border: 0; padding: 8px 14px; cursor: pointer; font-weight: bold; }
   button.off { background: transparent; color: var(--ice); border: 1px solid var(--ice); }
   pre { margin: 0; white-space: pre-wrap; font-size: 12px; color: #9fe9ff; }
+  section.wide { grid-column: 1 / -1; }
+  textarea { width: 100%; min-height: 340px; background: #021018; color: #bff6ff; border: 1px solid rgba(0,216,255,.4);
+             font: 13px/1.4 "DejaVu Sans Mono", monospace; padding: 8px; }
+  .grow { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px solid rgba(0,216,255,.12); }
+  .grow button { padding: 4px 10px; }
+  .tag { font-size: 11px; color: #ffb020; margin-left: 8px; }
+  details summary { cursor: pointer; color: var(--ice); margin: 6px 0; }
 </style>
 </head>
 <body>
@@ -33,6 +40,35 @@
   <section><h2>Links</h2><table id="links"></table></section>
   <section><h2>Entities (via HA)</h2><table id="ents"></table></section>
   <section><h2>Message log</h2><pre id="msgs"></pre></section>
+  <section class="wide"><h2>Guides (Frosty's walkthroughs)</h2>
+    <div id="glist"></div>
+    <div id="gedit" hidden>
+      <textarea id="gtext" spellcheck="false"></textarea>
+      <p><button id="gsave">SAVE</button> <button id="grevert" class="off">REVERT TO BUILT-IN</button>
+         <button id="gclose" class="off">CLOSE</button> <span id="gmsg"></span></p>
+      <details><summary>Guide format</summary><pre>{
+  "id": "file-name", "title": "Shown in the title bar", "icon": "help|power|internet|medical|weather|message",
+  "menu": "Label in the Help menu (omit to hide)", "order": 10,
+  "summary": ["One line per step for the printed paper ICE BOX"],
+  "start": "first-step",
+  "steps": {
+    "first-step": {
+      "text": "What Frosty says. {contact} {router} {user} {down} are filled in.",
+      "text_if": [{"when": "router_down", "text": "Say this instead when the condition is true"}],
+      "check": {"label": "Internet is back", "when": "internet_ok"},
+      "choices": [["Button label", "next-step"], ["Only if…", "@library:medical", "has_library"]]
+    }
+  }
+}
+targets: a step id, @close @message @lights @contacts @library @library:SHELF @guide:ID
+conditions: internet_ok internet_down router_ok router_down home_ok services_down drill ice has_library has_movies</pre></details>
+    </div>
+  </section>
+  <section class="wide"><h2>Important numbers</h2>
+    <textarea id="ctext" spellcheck="false" style="min-height:160px"></textarea>
+    <p><button id="csave">SAVE NUMBERS</button> <span id="cmsg"></span>
+       <a href="/print" style="margin-left:12px">Print the paper ICE BOX →</a></p>
+  </section>
 </main>
 <script>
 const $ = (s) => document.querySelector(s);
@@ -54,6 +90,49 @@ async function load() {
   $("#msgs").textContent = o.messages.map((m) => `${m.at}  ${m.from}: ${m.text}  [${m.delivered ? "sent" : "FAILED"}]`).join("\n") || "(none)";
 }
 load(); setInterval(load, 5000);
+
+// ---- editors (guides + numbers). If an Ops PIN is set in config.json, you're asked once per session.
+let PIN = sessionStorage.getItem("opsPin") || "";
+async function send(method, url, body) {
+  for (let i = 0; i < 2; i++) {
+    const r = await fetch(url, { method, headers: { "Content-Type": "application/json", "X-Ops-Pin": PIN }, body: body && JSON.stringify(body) });
+    if (r.status !== 403) return r.json();
+    PIN = prompt("Ops PIN") || "";
+    sessionStorage.setItem("opsPin", PIN);
+  }
+  return { ok: false, error: "wrong PIN" };
+}
+let current = null;
+async function loadGuides() {
+  const gs = await (await fetch("/api/guides", { cache: "no-store" })).json();
+  $("#glist").innerHTML = gs.map((g) => `<div class="grow"><span>${esc(g.title)} <small>(${esc(g.id)})</small>${g._custom ? '<span class="tag">EDITED</span>' : ""}</span>
+    <button data-id="${esc(g.id)}">EDIT</button></div>`).join("") + `<p><button id="gnew" class="off">+ NEW GUIDE</button></p>`;
+  document.querySelectorAll("[data-id]").forEach((b) => b.onclick = () => {
+    const g = gs.find((x) => x.id === b.dataset.id); delete g._custom; edit(g);
+  });
+  $("#gnew").onclick = () => edit({ id: "new-guide", title: "New guide", icon: "help", menu: "Label in the Help menu", order: 60,
+    summary: ["First thing to do"], start: "one", steps: { one: { text: "What Frosty says first.", choices: [["Done", "@close"]] } } });
+}
+function edit(g) { current = g.id; $("#gedit").hidden = false; $("#gtext").value = JSON.stringify(g, null, 2); $("#gmsg").textContent = ""; $("#gtext").focus(); }
+$("#gclose").onclick = () => { $("#gedit").hidden = true; };
+$("#gsave").onclick = async () => {
+  let g; try { g = JSON.parse($("#gtext").value); } catch (e) { $("#gmsg").textContent = "Not valid JSON: " + e.message; $("#gmsg").className = "bad"; return; }
+  const r = await send("POST", "/api/guides/" + encodeURIComponent(g.id), g);
+  $("#gmsg").textContent = r.ok ? "Saved. It's live on the desktop now." : r.error; $("#gmsg").className = r.ok ? "ok" : "bad";
+  if (r.ok) loadGuides();
+};
+$("#grevert").onclick = async () => {
+  if (!confirm("Remove your edits to '" + current + "' and go back to the built-in version (or delete it if it's a new guide)?")) return;
+  const r = await send("DELETE", "/api/guides/" + encodeURIComponent(current));
+  $("#gmsg").textContent = r.ok ? "Reverted." : r.error; $("#gedit").hidden = r.ok; loadGuides();
+};
+async function loadContacts() { $("#ctext").value = JSON.stringify(await (await fetch("/api/contacts")).json(), null, 2); }
+$("#csave").onclick = async () => {
+  let c; try { c = JSON.parse($("#ctext").value); } catch (e) { $("#cmsg").textContent = "Not valid JSON: " + e.message; $("#cmsg").className = "bad"; return; }
+  const r = await send("POST", "/api/contacts", c);
+  $("#cmsg").textContent = r.ok ? "Saved." : r.error; $("#cmsg").className = r.ok ? "ok" : "bad";
+};
+loadGuides(); loadContacts();
 </script>
 </body>
 </html>

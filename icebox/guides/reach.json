@@ -1,0 +1,23 @@
+{
+  "id": "reach",
+  "title": "Can't reach {contact}",
+  "icon": "message",
+  "menu": "I can't reach {contact}",
+  "order": 40,
+  "summary": [
+    "Try a call, then a text. Texts often get through when calls don't.",
+    "Send a message from ICE BOX too; it's saved here even if it can't be delivered.",
+    "If it's an emergency, don't wait: call 911 or someone from Important numbers."
+  ],
+  "start": "try",
+  "steps": {
+    "try": {
+      "text": "Try calling, then texting. During storms and outages, texts often get through when calls don't. You can also send a message from here. It's saved on this screen even if it can't be delivered yet.",
+      "choices": [["Send a message", "@message"], ["It's an emergency", "emergency"], ["OK", "@close"]]
+    },
+    "emergency": {
+      "text": "Don't wait for {contact}. If someone's hurt or in danger, call 911. For anything else, call someone from Important numbers.",
+      "choices": [["Show the numbers", "@contacts"], ["Someone is hurt", "@guide:medical"], ["OK", "@close"]]
+    }
+  }
+}

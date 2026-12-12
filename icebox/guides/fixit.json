@@ -1,0 +1,33 @@
+{
+  "id": "fixit",
+  "title": "Something's not working",
+  "icon": "help",
+  "menu": "Something else isn't working",
+  "order": 50,
+  "summary": [
+    "Smart lights not responding: use the wall switch (off 5 seconds, then on).",
+    "The ICE BOX screen is frozen: unplug its power, count to 10, plug it back in.",
+    "Movies won't play: close the movie app and open it again."
+  ],
+  "start": "pick",
+  "steps": {
+    "pick": {
+      "text": "What isn't working?",
+      "choices": [["Movies won't play", "movies", "has_movies"], ["The lights won't respond", "lights"], ["This screen looks stuck", "screen"]]
+    },
+    "movies": {
+      "text": "The movie servers look fine to me. Try closing the movie app and opening it again. If it still won't play, let {contact} know.",
+      "text_if": [{"when": "services_down", "text": "I can see a problem: {down} is down. That's a job for {contact}, so let's send a message."}],
+      "choices": [["Message {contact}", "@message"], ["Done", "@close"]]
+    },
+    "lights": {
+      "text": "The smart lights should be working. Try the Lights icon once more. If a light still won't respond, flip its wall switch off, wait 5 seconds, and turn it back on.",
+      "text_if": [{"when": "internet_down", "text": "The smart bulbs may need the internet, which is down right now. Use the wall switches. They always work."}],
+      "choices": [["Open Lights", "@lights"], ["Done", "@close"]]
+    },
+    "screen": {
+      "text": "If this screen ever freezes: unplug the small screen's power cord, count to 10, and plug it back in. It takes about 2 minutes to start up. Nothing gets lost.",
+      "choices": [["Got it", "@close"]]
+    }
+  }
+}

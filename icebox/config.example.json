@@ -2,30 +2,137 @@
   "contact_name": "Sam",
   "user_name": "Jordan",
   "home_assistant_url": "http://homeassistant.local:8123",
-  "internet_targets": ["1.1.1.1", "9.9.9.9"],
+  "internet_targets": [
+    "1.1.1.1",
+    "9.9.9.9"
+  ],
   "router_ip": "192.168.1.1",
   "router_name": "the internet box (the router by the TV)",
   "lights": [
-    {"key": "living", "name": "Living room lamps", "entity": "light.living_room"},
-    {"key": "kitchen", "name": "Kitchen lights", "entity": "light.kitchen"},
-    {"key": "bedroom", "name": "Bedroom lights", "entity": "light.bedroom"}
+    {
+      "key": "living",
+      "name": "Living room lamps",
+      "entity": "light.living_room"
+    },
+    {
+      "key": "kitchen",
+      "name": "Kitchen lights",
+      "entity": "light.kitchen"
+    },
+    {
+      "key": "bedroom",
+      "name": "Bedroom lights",
+      "entity": "light.bedroom"
+    }
   ],
   "services": [
-    {"entity": "sensor.jellyfin_status", "name": "Jellyfin", "meaning": "movies and shows"},
-    {"entity": "sensor.kiwix_status", "name": "Library", "meaning": "the offline library"},
-    {"entity": "sensor.nas_status", "name": "File server", "meaning": "photos and backups"}
+    {
+      "entity": "sensor.jellyfin_status",
+      "name": "Jellyfin",
+      "meaning": "movies and shows"
+    },
+    {
+      "entity": "sensor.kiwix_status",
+      "name": "Library",
+      "meaning": "the offline library"
+    },
+    {
+      "entity": "sensor.nas_status",
+      "name": "File server",
+      "meaning": "photos and backups"
+    }
   ],
   "people": [
-    {"entity": "person.sam", "name": "Sam"},
-    {"entity": "person.jordan", "name": "Jordan"}
+    {
+      "entity": "person.sam",
+      "name": "Sam"
+    },
+    {
+      "entity": "person.jordan",
+      "name": "Jordan"
+    }
   ],
   "weather_entity": "weather.forecast_home",
-  "notify_services": ["mobile_app_sams_phone"],
+  "notify_services": [
+    "mobile_app_sams_phone"
+  ],
   "library_url": "http://kiwix.local:8080",
   "movies_url": "http://jellyfin.local:8096",
   "smart_lights_need_internet": false,
   "power_note": "There's no battery backup connected yet, so if the power goes out the servers turn off with it.",
-  "quick_messages": ["I'm OK", "Please call me when you can", "The power is out at home", "The internet is down at home", "I need help"],
+  "quick_messages": [
+    "I'm OK",
+    "Please call me when you can",
+    "The power is out at home",
+    "The internet is down at home",
+    "I need help"
+  ],
   "ops_extra_entities": [],
-  "ops_links": [{"name": "Home Assistant", "url": "http://homeassistant.local:8123"}]
+  "ops_links": [
+    {
+      "name": "Home Assistant",
+      "url": "http://homeassistant.local:8123"
+    }
+  ],
+  "library_shelves": [
+    {
+      "key": "medical",
+      "title": "Medical & first aid",
+      "icon": "medical",
+      "hint": "Injuries, illness, medicines",
+      "books": [
+        "mdwiki_en_all",
+        "zimgit-medicine_en"
+      ]
+    },
+    {
+      "key": "water",
+      "title": "Water & food",
+      "icon": "water",
+      "hint": "Safe water, storing and cooking food",
+      "books": [
+        "zimgit-water_en",
+        "zimgit-food-preparation_en"
+      ]
+    },
+    {
+      "key": "fix",
+      "title": "Fix it",
+      "icon": "tools",
+      "hint": "Home, car and gadget repairs",
+      "books": [
+        "ifixit_en_all"
+      ]
+    },
+    {
+      "key": "everything",
+      "title": "Look anything up",
+      "icon": "library",
+      "hint": "Wikipedia and more",
+      "books": [
+        "wikipedia_en_all"
+      ]
+    }
+  ],
+  "contacts": [
+    {
+      "name": "Emergency (police, fire, ambulance)",
+      "number": "911",
+      "note": "If a call won't go through, try texting 911"
+    },
+    {
+      "name": "Poison Control",
+      "number": "1-800-222-1222",
+      "note": "Free, 24/7 (US)"
+    },
+    {
+      "name": "Sam (cell)",
+      "number": "555-0100",
+      "note": ""
+    }
+  ],
+  "ha_ice_boolean": "input_boolean.icebox_ice_mode",
+  "ha_drill_boolean": "input_boolean.icebox_drill",
+  "print_note": "Flashlights are in the hall closet.",
+  "ops_pin": ""
 }

@@ -21,13 +21,14 @@
       { id: "internet", label: "Internet", icon: "internet", open: () => openStatusApp("internet") },
       { id: "lights", label: "Lights", icon: "lights", open: openLights },
       { id: "message", label: `Message ${C.contact_name}`, icon: "message", open: openMessage },
-      C.library_url && { id: "library", label: "Library", icon: "library", open: () => openFrame("library", "Library", "library", C.library_url) },
+      C.library_url && { id: "library", label: "Library", icon: "library", open: () => openLibrary() },
+      { id: "contacts", label: "Important numbers", icon: "phone", open: openContacts },
       C.movies_url && { id: "movies", label: "Movies", icon: "movies", open: () => openFrame("movies", "Movies", "movies", C.movies_url) },
       { id: "help", label: "Help me", icon: "help", open: () => openGuide(S && S.ice ? "internet" : "menu") },
     ].filter(Boolean);
   }
   // In ICE mode the emergency things come first and fun things fade back.
-  const ICE_ORDER = ["help", "message", "internet", "power", "lights", "library", "movies"];
+  const ICE_ORDER = ["help", "message", "contacts", "internet", "power", "lights", "library", "movies"];
 
   function renderIcons() {
     const box = $("#icons");
@@ -257,93 +258,138 @@
     }
   }
 
-  // ---------------- Library / Movies (embedded) ----------------
+  // ---------------- Movies (embedded) ----------------
   function openFrame(id, title, icon, url) {
     if (narrow()) { window.open(url, "_blank"); return; }
     openWindow(id, title, icon, `<iframe src="${esc(url)}" title="${esc(title)}"></iframe>`,
       { frame: true, width: 780, height: 430 });
   }
 
-  // ---------------- Guides (phase 1, built in; phase 2 moves these to operator-editable files) ----------------
-  const GUIDES = {
-    menu: {
-      title: "Help me",
-      start: "pick",
-      steps: {
-        pick: { text: "What's going on? Pick the closest one.", choices: () => [
-          ["The internet isn't working", "@internet"],
-          C.movies_url && ["Movies won't play", "movies"],
-          ["The lights won't respond", "lights"],
-          ["This screen looks stuck", "screen"],
-          [`I just want ${C.contact_name}`, "@message"],
-        ].filter(Boolean) },
-        movies: { text: () => {
-          const down = (card("services")?.down || []).map((d) => d.name);
-          return down.length ? `I can see a problem: ${down.join(" and ")} ${down.length > 1 ? "are" : "is"} down. That's a job for ${C.contact_name}, so let's send a message.`
-            : `The movie servers look fine to me. Try closing the movie app and opening it again. If it still won't play, let ${C.contact_name} know.`;
-        }, choices: () => [[`Message ${C.contact_name}`, "@message"], ["Done", "@close"]] },
-        lights: { text: () => S && !S.ice
-          ? "The smart lights should be working. Try the Lights icon once more. If a light still won't respond, flip its wall switch off, wait 5 seconds, and turn it back on."
-          : "The smart bulbs need the internet, which is down right now. Use the wall switches. They always work.",
-          choices: [["Open Lights", "@lights"], ["Done", "@close"]] },
-        screen: { text: "If this screen ever freezes: unplug the small screen's power cord, count to 10, and plug it back in. It takes about 2 minutes to start up. Nothing gets lost.",
-          choices: [["Got it", "@close"]] },
-      },
-    },
-    internet: {
-      title: "Internet is down",
-      start: "calm",
-      steps: {
-        calm: { text: () => S && S.drill
-            ? "PRACTICE RUN: let's pretend the internet just went out. First: the house is fine. Lights, the fridge and anything with a plug work normally."
-            : "First, the house is fine. Wall lights, the fridge and anything with a plug work normally. Only things that need the internet stop.",
-          choices: [["OK, what next?", "router"]] },
-        router: { text: () => S && S.drill
-            ? `Look at ${C.router_name}. In a real outage I'd check whether it's answering me. Right now it is. In this practice, what color are its lights?`
-            : (S && card("internet")?.router_ok === false
-              ? `I can't reach ${C.router_name} at all, so it probably needs a restart. Are its lights on?`
-              : `I can still reach ${C.router_name}, so the problem is most likely with the internet provider. Look at the box: what color are its lights?`),
-          choices: [["Green / normal", "wait"], ["Red, orange or off", "restart"]] },
-        restart: { text: () => `Let's restart it. Unplug the power cord of ${C.router_name}, count slowly to 30, then plug it back in. It takes about 5 minutes to come back. I'll keep watching and tell you when it's working.`,
-          check: ["Internet is back", () => S && card("internet")?.level === "ok" && !S.drill],
-          choices: [["I plugged it back in", "wait"]] },
-        wait: { text: () => "Then there's nothing to fix at home. It's usually the provider's side and it comes back by itself. I'll keep checking and let you know." +
-            (C.movies_url || C.library_url ? ` Meanwhile, ${[C.movies_url && "Movies", C.library_url && "the Library"].filter(Boolean).join(" and ")} still work${C.movies_url && C.library_url ? "" : "s"}.` : ""),
-          check: ["Internet is back", () => S && card("internet")?.level === "ok" && !S.drill],
-          choices: () => [[`Let ${C.contact_name} know`, "@message"], C.library_url && ["Open the Library", "@library"], ["OK", "@close"]].filter(Boolean) },
-      },
-    },
-  };
+  // ---------------- Library: shelves -> books / search (Kiwix) ----------------
+  let LIB = null;
+  async function openLibrary(shelfKey) {
+    if (!LIB || !LIB.shelves.length) {
+      try { LIB = await (await fetch("/api/library", { cache: "no-store" })).json(); } catch { LIB = null; }
+    }
+    if (!LIB || !LIB.shelves.length) return openFrame("library", "Library", "library", C.library_url);
+    const shelf = LIB.shelves.find((s) => s.key === shelfKey);
+    if (!shelf) {
+      return openWindow("library", "Library", "library", `
+        <p>What do you need to know? Everything here works without the internet.</p>
+        <div class="shelves">${LIB.shelves.map((s) => `<button class="btn shelf" data-shelf="${esc(s.key)}">
+          ${ICONS[s.icon] || ICONS.library}<span><b>${esc(s.title)}</b><small>${esc(s.hint)}</small></span></button>`).join("")}</div>
+        ${LIB.error ? `<p class="msglog">The library server isn't answering right now.</p>` : ""}`,
+        { width: 560 }).querySelectorAll("[data-shelf]").forEach((b) => b.addEventListener("click", () => openLibrary(b.dataset.shelf)));
+    }
+    const base = LIB.url.replace(/\/$/, "");
+    const w = openWindow("library", `Library: ${shelf.title}`, shelf.icon, `
+      <form class="libsearch"><input class="sunken" name="q" placeholder="Search ${esc(shelf.title)}… (e.g. burn, water, fix a leak)" autocomplete="off">
+        <button class="btn primary">Search</button></form>
+      <div class="books">${shelf.books.map((b) => `<button class="btn book" data-path="${esc(b.path)}">${esc(b.title)}</button>`).join("")}</div>
+      <p><button class="btn" data-back>‹ All shelves</button></p>`, { width: 600 });
+    $("[data-back]", w).addEventListener("click", () => openLibrary());
+    const show = (url, title) => {
+      if (narrow()) return window.open(url, "_blank");
+      openWindow("libview", title, shelf.icon, `<iframe src="${esc(url)}" title="${esc(title)}"></iframe>`, { frame: true, width: 780, height: 430 });
+    };
+    w.querySelectorAll("[data-path]").forEach((b) => b.addEventListener("click", () => show(base + b.dataset.path, b.textContent)));
+    $("form", w).addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = e.target.q.value.trim();
+      if (!q) return;
+      const ids = shelf.books.filter((b) => b.search).map((b) => "books.name=" + encodeURIComponent(b.id)).join("&");
+      show(`${base}/search?${ids}&pattern=${encodeURIComponent(q)}`, `Search: ${q}`);
+    });
+  }
+
+  // ---------------- Important numbers ----------------
+  async function openContacts() {
+    let list = [];
+    try { list = await (await fetch("/api/contacts", { cache: "no-store" })).json(); } catch {}
+    openWindow("contacts", "Important numbers", "phone", `
+      <table class="numbers">${list.map((c) => `<tr><td><b>${esc(c.name)}</b>${c.note ? `<br><small>${esc(c.note)}</small>` : ""}</td>
+        <td class="num"><a href="tel:${esc(c.number.replace(/[^0-9+]/g, ""))}">${esc(c.number)}</a></td></tr>`).join("")}</table>
+      <p class="msglog">There's also a printed copy: Start → Print the paper ICE BOX.</p>`,
+      { width: 520, actions: [["OK", () => closeWindow("contacts"), true]] });
+  }
+
+  // ---------------- Guides: loaded from /api/guides (JSON files, editable on the Ops page) ----------------
+  let GUIDES = {};
+  async function loadGuides() {
+    try {
+      const list = await (await fetch("/api/guides", { cache: "no-store" })).json();
+      GUIDES = Object.fromEntries(list.map((g) => [g.id, g]));
+    } catch {}
+  }
+  const fill = (t) => String(t ?? "")
+    .replaceAll("{contact}", C.contact_name).replaceAll("{router}", C.router_name).replaceAll("{user}", C.user_name)
+    .replaceAll("{down}", (card("services")?.down || []).map((d) => d.name).join(" and ") || "a server");
+  function cond(name) {
+    if (!name) return true;
+    const net = card("internet");
+    switch (name) {
+      case "internet_ok": return !!S && net?.level === "ok" && !S.drill;
+      case "internet_down": return !!S && net?.level !== "ok";
+      case "router_down": return net?.router_ok === false;
+      case "router_ok": return net?.router_ok !== false;
+      case "home_ok": return card("home")?.level === "ok";
+      case "services_down": return (card("services")?.down || []).length > 0;
+      case "drill": return !!(S && S.drill);
+      case "ice": return !!(S && S.ice);
+      case "has_library": return !!C.library_url;
+      case "has_movies": return !!C.movies_url;
+      default: return false;
+    }
+  }
   let guide = null; // {id, step}
   function openGuide(id, step) {
+    if (id === "menu") return openHelpMenu();
     const g = GUIDES[id];
+    if (!g) return openHelpMenu();
     guide = { id, step: step || g.start };
     renderGuide();
+  }
+  function openHelpMenu() {
+    guide = null;
+    const items = Object.values(GUIDES).filter((g) => g.menu);
+    const w = openWindow("guide", "Help me", "help", `
+      <div style="display:flex;gap:12px;align-items:flex-start">
+        <div style="width:74px;flex:none">${frostySVG("happy")}</div>
+        <div><p>What's going on? Pick the closest one.</p></div></div>
+      <div class="choice">${items.map((g) => `<button class="btn" data-g="${esc(g.id)}">${esc(fill(g.menu))}</button>`).join("")}
+        <button class="btn" data-g="@message">I just want ${esc(C.contact_name)}</button></div>`, { width: 500 });
+    w.querySelectorAll("[data-g]").forEach((b) => b.addEventListener("click", () =>
+      b.dataset.g === "@message" ? (closeWindow("guide"), openMessage()) : openGuide(b.dataset.g)));
   }
   function renderGuide() {
     if (!guide) return;
     const g = GUIDES[guide.id], s = g.steps[guide.step];
-    const text = typeof s.text === "function" ? s.text() : s.text;
+    const alt = (s.text_if || []).find((t) => cond(t.when));
+    const text = fill(alt ? alt.text : s.text);
     let chk = "";
     if (s.check) {
-      const done = s.check[1]();
-      chk = `<div class="check sunken"><span class="dot ${done ? "ok" : "watch"}"></span>${done ? "✔ " + esc(s.check[0]) + "!" : "Watching: " + esc(s.check[0].toLowerCase()) + "…"}</div>`;
+      const done = cond(s.check.when);
+      chk = `<div class="check sunken"><span class="dot ${done ? "ok" : "watch"}"></span>${done ? "✔ " + esc(fill(s.check.label)) + "!" : "Watching: " + esc(fill(s.check.label).toLowerCase()) + "…"}</div>`;
     }
     const keys = Object.keys(g.steps), n = keys.indexOf(guide.step) + 1;
-    const w = openWindow("guide", g.title + (S && S.drill ? " (practice)" : ""), "help", `
+    const choices = (s.choices || []).filter((c) => cond(c[2]));
+    const w = openWindow("guide", fill(g.title) + (S && S.drill ? " (practice)" : ""), g.icon || "help", `
       <div style="display:flex;gap:12px;align-items:flex-start">
-        <div style="width:74px;flex:none">${frostySVG(S && S.ice ? "alert" : "happy")}</div>
+        <div style="width:74px;flex:none">${frostySVG(S && S.ice || g.id === "medical" ? "alert" : "happy")}</div>
         <div><div class="steps">Step ${n} of ${keys.length}</div><p>${esc(text)}</p>${chk}</div>
       </div>
-      <div class="choice">${(typeof s.choices === "function" ? s.choices() : s.choices).map(([label, go]) => `<button class="btn" data-go="${esc(go)}">${esc(label)}</button>`).join("")}</div>`,
+      <div class="choice">${choices.map(([label, go]) => `<button class="btn" data-go="${esc(go)}">${esc(fill(label))}</button>`).join("")}</div>`,
       { width: 500 });
     w.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => {
       const go = b.dataset.go;
-      if (go === "@close") { closeWindow("guide"); guide = null; return; }
-      if (go === "@message") { closeWindow("guide"); guide = null; return openMessage(); }
-      if (go === "@lights") { closeWindow("guide"); guide = null; return openLights(); }
-      if (go === "@library") { closeWindow("guide"); guide = null; return openFrame("library", "Library", "library", C.library_url); }
-      if (go.startsWith("@")) return openGuide(go.slice(1));
+      const leave = (fn) => { closeWindow("guide"); guide = null; return fn && fn(); };
+      if (go === "@close") return leave();
+      if (go === "@message") return leave(openMessage);
+      if (go === "@lights") return leave(openLights);
+      if (go === "@contacts") return leave(openContacts);
+      if (go === "@library") return leave(() => openLibrary());
+      if (go.startsWith("@library:")) return leave(() => openLibrary(go.slice(9)));
+      if (go.startsWith("@guide:")) return openGuide(go.slice(7));
       guide.step = go;
       renderGuide();
     }));
@@ -355,6 +401,7 @@
     const m = $("#startmenu");
     const items = [...APPS.map((a) => [a.icon, a.label, a.open]), null,
       ["drill", "Practice drill…", toggleDrill],
+      ["print", "Print the paper ICE BOX", () => window.open("/print", "_blank")],
       ["ops", `${C.contact_name}'s side (Ops)`, () => (location.href = "/ops")],
       ["info", "About ICE BOX", about]];
     m.innerHTML = `<div class="side"><b>ICE</b> BOX</div><ul>${items.map((it, i) => it
@@ -459,7 +506,7 @@
   setInterval(tickClock, 10000);
   snow();
   fetch("/api/config", { cache: "no-store" }).then((r) => r.json()).then((c) => Object.assign(C, c)).catch(() => {})
-    .then(() => { buildApps(); buildStart(); renderIcons(); return refresh(); }).then(() => {
+    .then(() => loadGuides()).then(() => { buildApps(); buildStart(); renderIcons(); return refresh(); }).then(() => {
     frostyFromState();
     // Deep links, e.g. /?open=help from a phone notification: open that app straight away.
     const want = new URLSearchParams(location.search).get("open");

@@ -35,12 +35,21 @@ explains what's going on in plain words, and walks you through what to do step b
 - **ICE mode.** When the internet drops, the whole desktop rearranges itself: help, messaging and status
   come first, entertainment fades back, and Frosty offers a walkthrough. When it's back, he says so.
 - **Guides that read the sensors.** "Internet is down" checks whether the router answers, tells you whether to
-  restart it, and ticks itself off when the connection returns.
+  restart it, and ticks itself off when the connection returns. Built-in guides cover a medical emergency, the
+  internet, a power cut, severe weather, "can't reach the admin" and "something's not working". They are plain
+  JSON files in `icebox/guides/`, editable from the operator page.
+- **Library shelves.** Your Kiwix books sorted into topics such as Medical, Water & food and Fix it, each with a
+  search box that searches only that shelf.
+- **Important numbers and a paper copy.** A numbers window (tap to call on a phone), plus `/print`: a one-page
+  "paper ICE BOX" with the numbers and a short version of every guide, for when every screen is dark.
+- **Phone alerts.** ICE BOX switches a Home Assistant `input_boolean` when ICE mode starts or a drill runs, so an
+  HA automation can push a "tap for help" notification to phones.
 - **Practice drills.** Fake an outage from the Start menu and rehearse with Frosty. Nothing is switched off.
 - **Message button.** Quick buttons ("I'm OK", "The power is out") send to the admin's phone through Home Assistant.
 - **Lights, Library, Movies.** Home Assistant light groups, plus links to local services such as Kiwix and Jellyfin
   that keep working offline.
-- **Operator page (`/ops`).** The technical side: raw pings, entity states, the message log and a drill switch.
+- **Operator page (`/ops`).** The technical side: raw pings, entity states, the message log, a drill switch, and
+  editors for guides and numbers (optionally behind a PIN).
 - **Works anywhere.** A Raspberry Pi touchscreen (800×480), phones (add to home screen), any browser.
 - **Fully local.** No cloud, no web fonts, no CDNs, no build step. One Python file with no dependencies, plus static files.
 
@@ -93,6 +102,11 @@ No Docker? Run `ICEBOX_DEMO=1 ICEBOX_CONFIG=icebox/config.example.json ICEBOX_DA
 | `smart_lights_need_internet` | `true` if your bulbs are cloud-controlled. Frosty then says "use the wall switch" in ICE mode. |
 | `power_note` | What the Power window says until you connect a UPS. |
 | `quick_messages` | The one-tap message buttons. |
+| `library_shelves` | `[{key, title, icon, hint, books}]`. `books` are Kiwix book names **without** the date (`mdwiki_en_all`); ICE BOX looks up the current version in the Kiwix catalog. Icons: `medical`, `water`, `tools`, `shelter`, `library`, `weather`. Blank means the Library opens Kiwix directly. |
+| `contacts` | The starting Important Numbers `[{name, number, note}]`. Once edited on `/ops`, the saved copy in the data folder wins. |
+| `print_note` | An extra line on the printed sheet ("Flashlights are in the hall closet"). |
+| `ha_ice_boolean`, `ha_drill_boolean` | Optional HA `input_boolean` entities ICE BOX turns on/off for ICE mode and drills. Create them in HA first (Settings → Helpers → Toggle), then point a notification automation at them. The ICE BOX HA user needs no extra rights. |
+| `ops_pin` | If set, saving guides or numbers from `/ops` asks for this PIN. |
 | `ops_extra_entities`, `ops_links` | Extra entities and links for the operator page. `{host}` in a link becomes the current hostname. |
 
 ### Raspberry Pi wall panel
@@ -111,8 +125,37 @@ Open `http://<host>:8088` in Chrome or Safari, then **Add to Home screen**. Fros
 
 ### Deep links
 
-`/?open=help`, `lights`, `message`, `internet`, `power`, `library`, `movies`, `status`. These are handy as the
-click action of a Home Assistant notification ("Internet is down — tap for help").
+`/?open=help`, `lights`, `message`, `contacts`, `internet`, `power`, `library`, `movies`, `status`. These are handy
+as the click action of a Home Assistant notification ("Internet is down — tap for help").
+
+### Phone alerts (Home Assistant)
+
+With `ha_ice_boolean: "input_boolean.icebox_ice_mode"` and `ha_drill_boolean: "input_boolean.icebox_drill"`:
+
+```yaml
+alias: ICE BOX phone alerts
+triggers:
+  - { trigger: state, entity_id: input_boolean.icebox_ice_mode, to: "on", id: ice }
+  - { trigger: state, entity_id: input_boolean.icebox_drill, to: "on", id: drill }
+actions:
+  - action: notify.mobile_app_jordans_phone
+    data:
+      title: "{{ 'ICE BOX: practice drill' if trigger.id == 'drill' else 'ICE BOX: the internet is down' }}"
+      message: "The house is OK. Tap to open ICE BOX and Frosty will walk you through it."
+      data: { clickAction: "http://icebox.local:8088/?open=help", tag: icebox, ttl: 0, priority: high }
+```
+
+For alerts to arrive while the internet is down, turn on the companion app's **persistent connection** on home Wi-Fi.
+
+### Writing guides
+
+Each guide is a JSON file (see `icebox/guides/internet.json`). Steps have `text`, optional `text_if`
+(say something else when a condition holds), an optional `check` that ticks itself off, and `choices`
+of `[label, target, condition?]`. Targets are another step or `@close`, `@message`, `@lights`, `@contacts`,
+`@library`, `@library:<shelf>`, `@guide:<id>`. Conditions: `internet_ok`, `internet_down`, `router_ok`,
+`router_down`, `home_ok`, `services_down`, `drill`, `ice`, `has_library`, `has_movies`. `{contact}`,
+`{router}`, `{user}` and `{down}` are filled in. `summary` lines go on the printed sheet. The `/ops` editor
+validates a guide before saving it.
 
 ## API
 
@@ -124,19 +167,23 @@ click action of a Home Assistant notification ("Internet is down — tap for hel
 | POST | `/api/lights` | `{"group": "living", "on": true}` |
 | POST | `/api/message` | `{"text": "I'm OK"}` |
 | POST | `/api/drill` | `{"on": true}`: start or stop a practice drill |
+| GET | `/api/guides` | All guides |
+| POST / DELETE | `/api/guides/<id>` | Save a guide / revert to built-in (PIN header `X-Ops-Pin` if set) |
+| GET / POST | `/api/contacts` | Important numbers |
+| GET | `/api/library` | Shelves with resolved Kiwix books |
 
 ## Security
 
 ICE BOX has **no login**. Anyone who can reach the port can switch the configured lights, send messages
 and start a drill. That's deliberate, because the person using it in an emergency shouldn't need a password.
-So **keep it on your LAN** (or VPN). Don't port-forward it. Give it a non-admin, local-only HA user, as above.
+The guide and numbers editors can be protected with `ops_pin`. **Keep it on your LAN** (or VPN). Don't port-forward it. Give it a non-admin, local-only HA user, as above.
 
 ## Roadmap
 
-- Guides as editable files, with an editor on the operator page
+- ~~Guides as editable files, with an editor on the operator page~~ (done)
 - Power: UPS (NUT) and portable solar generator battery level, hours left, and a "stretch the battery" button that shuts down non-essential machines
 - Off-grid messaging over Meshtastic
-- The library sorted into Medical, Food & Water, Repairs and Weather
+- ~~The library sorted into topics~~ (done)
 - Local voice and AI answers grounded in the offline library
 
 ## Meet Frosty

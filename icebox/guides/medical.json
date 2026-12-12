@@ -1,0 +1,32 @@
+{
+  "id": "medical",
+  "title": "Medical emergency",
+  "icon": "medical",
+  "menu": "Someone is hurt or sick",
+  "order": 5,
+  "summary": [
+    "Not breathing, chest pain, heavy bleeding, can't wake up, stroke signs: CALL 911 FIRST.",
+    "If calls won't go through, try texting 911.",
+    "Poison or overdose: Poison Control 1-800-222-1222.",
+    "For everything else: the Library's Medical shelf has first-aid guides that work offline."
+  ],
+  "start": "serious",
+  "steps": {
+    "serious": {
+      "text": "Is it serious? Not breathing, chest pain, heavy bleeding, can't wake up, face drooping or slurred speech, a bad burn or a bad fall: CALL 911 NOW, before anything else.",
+      "choices": [["I've called 911 / it's serious", "after911"], ["It's not an emergency", "minor"], ["It might be poison or an overdose", "poison"]]
+    },
+    "after911": {
+      "text": "Stay on the line and do what the dispatcher says. Unlock the front door and turn on the porch light so they can find you. If calls won't go through, try texting 911.",
+      "choices": [["Message {contact}", "@message"], ["OK", "@close"]]
+    },
+    "poison": {
+      "text": "Call Poison Control: 1-800-222-1222 (free, 24/7). If the person collapses, has a seizure or trouble breathing, call 911 instead.",
+      "choices": [["Show the numbers", "@contacts"], ["OK", "@close"]]
+    },
+    "minor": {
+      "text": "OK. The Library has a Medical shelf with first-aid guides that work without the internet. Search it for the problem, like \"burn\", \"sprain\" or \"fever\". If it gets worse, call 911.",
+      "choices": [["Open the Medical shelf", "@library:medical", "has_library"], ["Message {contact}", "@message"], ["Done", "@close"]]
+    }
+  }
+}

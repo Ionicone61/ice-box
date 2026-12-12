@@ -55,6 +55,37 @@
       <rect x="5" y="8" width="38" height="28" rx="2" fill="#0b2a3a" ${O}/>
       <path d="M10 15 L15 19 L10 23 M18 25 H27" fill="none" stroke="#00d8ff" stroke-width="2.4" stroke-linecap="round"/>
       <path d="M17 36 L15 42 H33 L31 36" fill="#d6f1f8" ${O}/>`),
+    phone: svg(`
+      <rect x="13" y="4" width="22" height="40" rx="4" fill="#24434f" ${O}/>
+      <rect x="16" y="9" width="16" height="25" fill="#8cf7ff" stroke="none"/>
+      <circle cx="24" cy="39" r="2.2" fill="#d6f1f8"/>
+      <path d="M19 15 H29 M19 20 H29 M19 25 H25" stroke="#006f8f" stroke-width="2" stroke-linecap="round"/>`),
+    medical: svg(`
+      <rect x="6" y="10" width="36" height="30" rx="4" fill="#fff" ${O}/>
+      <path d="M18 6 H30 V10 H18Z" fill="#d6f1f8" ${O}/>
+      <path d="M20 16 H28 V21 H33 V29 H28 V34 H20 V29 H15 V21 H20Z" fill="#ff5d73" ${O}/>`),
+    weather: svg(`
+      <path d="M14 30 Q6 30 7 23 Q8 17 15 18 Q17 10 25 10 Q34 10 35 19 Q42 19 42 25 Q42 30 36 30Z" fill="#d6f1f8" ${O}/>
+      <path d="M24 30 L19 38 H24 L21 45 L30 35 H25 L28 30Z" fill="#ffe14d" ${O}/>
+      <path d="M12 34 L10 39 M34 34 L32 39" stroke="#00d8ff" stroke-width="2.5" stroke-linecap="round"/>`),
+    print: svg(`
+      <rect x="13" y="5" width="22" height="13" fill="#fff" ${O}/>
+      <rect x="5" y="17" width="38" height="18" rx="3" fill="#d6f1f8" ${O}/>
+      <rect x="13" y="28" width="22" height="15" fill="#fff" ${O}/>
+      <path d="M17 33 H31 M17 38 H27" stroke="#006f8f" stroke-width="2"/>
+      <circle cx="37" cy="23" r="2" fill="#19c37d"/>`),
+    water: svg(`
+      <path d="M24 5 Q12 21 12 29 A12 12 0 0 0 36 29 Q36 21 24 5Z" fill="#00d8ff" ${O}/>
+      <path d="M18 29 Q18 35 24 36" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`),
+    tools: svg(`
+      <path d="M30 6 A9 9 0 0 0 22 18 L7 33 A4 4 0 0 0 13 39 L28 24 A9 9 0 0 0 40 16 L34 18 L30 14 L32 8Z" fill="#cfd8dc" ${O}/>
+      <path d="M30 30 L40 40" stroke="#ff5d73" stroke-width="6" stroke-linecap="round"/>
+      <path d="M30 30 L40 40" stroke="#0b2a3a" stroke-width="1.5" stroke-linecap="round" opacity=".4"/>`),
+    shelter: svg(`
+      <path d="M5 24 L24 7 L43 24" fill="none" ${O} stroke-width="3"/>
+      <path d="M10 22 V42 H38 V22 L24 10Z" fill="#d6f1f8" ${O}/>
+      <rect x="20" y="29" width="8" height="13" fill="#006f8f" ${O}/>
+      <path d="M10 22 L24 10 L38 22" fill="#8cf7ff" ${O}/>`),
     info: svg(`
       <circle cx="24" cy="24" r="17" fill="#00d8ff" ${O}/>
       <path d="M24 21 V33 M24 15 V15.3" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`),

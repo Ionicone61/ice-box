@@ -1,0 +1,38 @@
+{
+  "id": "power",
+  "title": "Power is out",
+  "icon": "power",
+  "menu": "The power went out",
+  "order": 20,
+  "summary": [
+    "Grab a flashlight. Don't use candles if you can avoid it.",
+    "Check if the neighbors have power. If they do, check the breaker panel.",
+    "Keep the fridge and freezer CLOSED: fridge food stays safe about 4 hours, a full freezer about 48 hours.",
+    "Unplug TVs and computers so the power surge when it comes back doesn't hurt them.",
+    "Never run a generator, grill or camp stove indoors or in the garage (carbon monoxide).",
+    "Report the outage to the power company (see Important numbers)."
+  ],
+  "start": "safe",
+  "steps": {
+    "safe": {
+      "text": "First, safety. Grab a flashlight (phone lights work too). Try not to use candles. If anyone needs medical equipment that runs on power, that comes first.",
+      "choices": [["Got it", "where"], ["Someone needs medical help", "@guide:medical"]]
+    },
+    "where": {
+      "text": "Look outside: do the neighbors have power? If they do, it's probably just this house. Check the breaker panel and flip back any switch that's in the middle or OFF position. If the whole street is dark, it's the power company.",
+      "choices": [["Only our house", "breaker"], ["The whole street is out", "food"]]
+    },
+    "breaker": {
+      "text": "At the breaker panel, a tripped switch sits in the middle or OFF. Push it fully OFF, then back ON. If it trips again right away, leave it off and tell {contact}.",
+      "choices": [["Power's back", "@close"], ["Still out", "food"]]
+    },
+    "food": {
+      "text": "Keep the fridge and freezer doors CLOSED. Food in the fridge stays safe about 4 hours. A full freezer stays frozen about 48 hours (24 if half full). Unplug TVs and computers so the surge when power returns doesn't hurt them.",
+      "choices": [["OK", "generator"]]
+    },
+    "generator": {
+      "text": "If you use a generator, grill or camp stove: ONLY outside, far from windows and doors. Never in the house or garage. Carbon monoxide has no smell and can kill. Then report the outage to the power company. The number is in Important numbers.",
+      "choices": [["Show the numbers", "@contacts"], ["Let {contact} know", "@message"], ["Done", "@close"]]
+    }
+  }
+}

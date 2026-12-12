@@ -237,3 +237,26 @@ body.ice #icebadge { display: inline-block; }
 @media (prefers-reduced-motion: reduce) {
   #frosty .bob, .lid, .dot.ice { animation: none; }
 }
+
+/* ---------- Phase 2: library shelves, numbers ---------- */
+.shelves { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.shelf { display: flex; align-items: center; gap: 10px; text-align: left; min-height: 64px; }
+.shelf svg { width: 36px; height: 36px; flex: none; }
+.shelf small { display: block; font-size: 12px; color: #3b6573; font-weight: normal; }
+.libsearch { display: flex; gap: 8px; margin-bottom: 10px; }
+.libsearch input { flex: 1; font: inherit; font-size: 16px; padding: 8px; min-width: 0; }
+.books { display: flex; flex-wrap: wrap; gap: 6px; }
+.books .book { min-width: 0; font-size: 14px; }
+table.numbers { width: 100%; border-collapse: collapse; }
+table.numbers td { padding: 8px 4px; border-bottom: 1px solid #cfe9f1; vertical-align: top; }
+table.numbers small { color: #3b6573; }
+table.numbers .num { text-align: right; white-space: nowrap; font-size: 18px; font-weight: bold; }
+table.numbers a { color: var(--ice-deep); }
+@media (max-height: 520px) and (min-width: 641px) {
+  .shelf { min-height: 52px; } .shelf small { display: none; }
+}
+@media (max-height: 520px) and (min-width: 641px) {
+  .choice { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .choice button { min-height: 38px; font-size: 14px; padding: 4px 10px; }
+  .window .content { padding: 10px; }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "internet",
+  "title": "Internet is down",
+  "icon": "internet",
+  "menu": "The internet isn't working",
+  "order": 10,
+  "summary": [
+    "The house is fine. Anything with a plug and every wall switch still works.",
+    "If {router} has red, orange or no lights: unplug it, count to 30, plug it back in, wait 5 minutes.",
+    "If its lights look normal, it's the provider's problem. It usually comes back by itself.",
+    "Movies and the offline Library still work without the internet."
+  ],
+  "start": "calm",
+  "steps": {
+    "calm": {
+      "text": "First, the house is fine. Wall lights, the fridge and anything with a plug work normally. Only things that need the internet stop.",
+      "text_if": [{"when": "drill", "text": "PRACTICE RUN: let's pretend the internet just went out. First: the house is fine. Lights, the fridge and anything with a plug work normally."}],
+      "choices": [["OK, what next?", "router"]]
+    },
+    "router": {
+      "text": "I can still reach {router}, so the problem is most likely with the internet provider. Look at the box: what color are its lights?",
+      "text_if": [
+        {"when": "drill", "text": "Look at {router}. In a real outage I'd check whether it's answering me. Right now it is. In this practice, what color are its lights?"},
+        {"when": "router_down", "text": "I can't reach {router} at all, so it probably needs a restart. Are its lights on?"}
+      ],
+      "choices": [["Green / normal", "wait"], ["Red, orange or off", "restart"]]
+    },
+    "restart": {
+      "text": "Let's restart it. Unplug the power cord of {router}, count slowly to 30, then plug it back in. It takes about 5 minutes to come back. I'll keep watching and tell you when it's working.",
+      "check": {"label": "Internet is back", "when": "internet_ok"},
+      "choices": [["I plugged it back in", "wait"]]
+    },
+    "wait": {
+      "text": "Then there's nothing to fix at home. It's usually the provider's side and it comes back by itself. I'll keep checking and let you know. Meanwhile, the Library and Movies still work.",
+      "check": {"label": "Internet is back", "when": "internet_ok"},
+      "choices": [["Let {contact} know", "@message"], ["Open the Library", "@library", "has_library"], ["OK", "@close"]]
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "weather",
+  "title": "Severe weather",
+  "icon": "weather",
+  "menu": "Bad weather is coming",
+  "order": 30,
+  "summary": [
+    "Tornado warning: go to the lowest floor, an inside room with no windows. Cover your head.",
+    "Never drive or walk through flooded roads. Turn around, don't drown.",
+    "Before a storm: charge phones, fill water jugs, find flashlights.",
+    "If the power goes out, see 'Power is out'."
+  ],
+  "start": "what",
+  "steps": {
+    "what": {
+      "text": "What kind of weather? If there's a tornado warning right now, skip everything else and get to shelter.",
+      "choices": [["Tornado warning", "tornado"], ["Flooding", "flood"], ["A storm is on the way", "prep"]]
+    },
+    "tornado": {
+      "text": "Go NOW to the lowest floor, an inside room or closet with no windows (a bathroom works). Get down and cover your head and neck with your arms, a mattress or blankets. Stay there until the warning ends.",
+      "choices": [["OK", "@close"]]
+    },
+    "flood": {
+      "text": "Never drive or walk through flood water. Just 6 inches of moving water can knock you down, and 12 inches can carry away a car. Turn around, don't drown. If water is coming into the house, move to a higher floor and take your phone.",
+      "choices": [["Message {contact}", "@message"], ["OK", "@close"]]
+    },
+    "prep": {
+      "text": "While there's time: charge phones and power banks, fill water jugs or the bathtub, put flashlights where you can find them, and bring in anything loose from outside. If the power goes out, I'll help with that too.",
+      "choices": [["What if the power goes out?", "@guide:power"], ["Done", "@close"]]
+    }
+  }
+}
