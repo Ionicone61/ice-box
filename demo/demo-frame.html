@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICE BOX demo</title>
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #e9f8fc; color: #0b2a3a;
+         font: 15px/1.5 "DejaVu Sans", Verdana, sans-serif; text-align: center; padding: 16px; box-sizing: border-box; }
+  .card { max-width: 460px; background: #fff; border: 2px solid #0b2a3a; border-radius: 10px; padding: 18px 20px; box-shadow: 0 4px 0 #006f8f; }
+  h1 { font-size: 19px; margin: 0 0 8px; } code { background: #d6f1f8; padding: 1px 5px; border-radius: 4px; }
+  .big { font-size: 40px; }
+</style></head>
+<body><div class="card"><div class="big" id="i">📚</div><h1 id="t"></h1><p id="p"></p></div>
+<script>
+  const q = location.href, movies = q.includes("app=movies");
+  const book = decodeURIComponent((q.match(/[&?]book=([^&]*)/) || [])[1] || "");
+  const pat = decodeURIComponent(((q.match(/[&?]pattern=([^&]*)/) || [])[1] || "").replace(/\+/g, " "));
+  document.getElementById("i").textContent = movies ? "🎬" : "📚";
+  document.getElementById("t").textContent = movies ? "Your movie server opens here"
+    : pat ? `Searching the shelf for "${pat}"` : book ? `"${book}" opens here` : "Your offline library opens here";
+  document.getElementById("p").innerHTML = movies
+    ? "In a real install this window shows your local Jellyfin or Plex, which keeps working without the internet."
+    : "In a real install this window shows your local <b>Kiwix</b> library (Wikipedia, first aid, repair guides…)" +
+      (pat ? ", searching only the books on this shelf." : ", stored on your own server so it works with no internet.") +
+      "<br><br>Set <code>library_url</code> and <code>library_shelves</code> in <code>config.json</code>.";
+</script></body></html>

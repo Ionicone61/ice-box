@@ -515,6 +515,7 @@
     if (want === "status") openStatusApp("all");
   });
   setInterval(refresh, 5000);
+  window.addEventListener("icebox-refresh", refresh); // lets the browser demo (and embedders) force an update
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
     navigator.serviceWorker.register("/sw.js").catch(() => {});
   }

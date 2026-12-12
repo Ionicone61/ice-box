@@ -3,3 +3,4 @@ icebox/config.json
 .env
 data/
 __pycache__/
+site/

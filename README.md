@@ -12,7 +12,8 @@
 </p>
 
 <p align="center">
-  <a href="#try-it-in-30-seconds-demo-mode-no-home-assistant">Try the demo</a> ·
+  <a href="https://ionicone61.github.io/ice-box/"><b>Live demo</b></a> ·
+  <a href="#try-it-in-30-seconds-demo-mode-no-home-assistant">Run it locally</a> ·
   <a href="#real-setup">Setup</a> ·
   <a href="#configuration">Configuration</a> ·
   <a href="#roadmap">Roadmap</a> ·
@@ -30,7 +31,10 @@
 > If you have a Cheap Yellow Display, **go [star and try SquachWatch](https://github.com/skizzophrenic/SquachWatch-CYD)**.
 > Thank you, TalkingSasquach!
 
-<p align="center"><img src="docs/desktop.png" width="640" alt="The ICE BOX desktop: icons, an 'Are we OK?' panel and Frosty the yeti"></p>
+<p align="center"><a href="https://ionicone61.github.io/ice-box/"><img src="docs/demo.gif" width="640" alt="ICE BOX in action: the internet drops, the desktop switches to ICE mode, and Frosty walks through what to do until it's back"></a></p>
+
+<p align="center"><b><a href="https://ionicone61.github.io/ice-box/">▶ Try the live demo in your browser</a></b><br>
+<sub>No install, fake data. Use the yellow <i>Live demo</i> button to pull the plug on the internet and see what happens.</sub></p>
 
 Most homelab dashboards are built for the person who built them: CPU graphs, container lists, a voice
 assistant that answers trivia. ICE BOX is the opposite. It's for the **rest of the household**: the person who
@@ -236,6 +240,9 @@ Built with help from [Claude Code](https://claude.com/claude-code).
 
 Ideas, guides and translations are very welcome. Open an issue or a pull request. ICE BOX's rule of thumb: if a
 non-technical person under stress wouldn't understand a sentence on the home side, it needs rewriting.
+
+The live demo is the real front end plus `demo/demo.js`, which answers the API in the browser. Build it with
+`python3 demo/build.py` (output in `site/`); GitHub Actions publishes it to Pages on every push to `main`.
 
 ## License
 
